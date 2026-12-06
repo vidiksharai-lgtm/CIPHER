@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Order Tracking — CIPHER</title>
+  <link rel="icon" type="image/jpeg" href="assets/brand-logo.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/cypher.css" />
+</head>
+<body>
+  <div id="appHeader"></div>
+
+  <main class="page-main">
+    <div class="container">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:1.25rem;">
+        <div>
+          <span class="badge-purple">LIVE PARCEL TELEMETRY</span>
+          <h1 style="margin:0.5rem 0 0;font-size:clamp(1.75rem,3.5vw,2.35rem);">Order Tracking</h1>
+        </div>
+        <select id="orderPicker" class="filter-select" aria-label="Select order to track"></select>
+      </div>
+
+      <div id="trackingContainer" class="panel-card"></div>
+    </div>
+  </main>
+
+  <div id="appFooter"></div>
+  <div id="appBottomNav"></div>
+
+  <script src="js/cypher-api.js"></script>
+  <script>
+    (async () => {
+      const {
+        TRACKING_STAGES,
+        renderShell,
+        fetchOrders,
+        advanceOrderStatus,
+        formatINR,
+        showToast
+      } = window.CIPHER;
+
+      renderShell('orders');
+      let orders = await fetchOrders();
+      const params = new URLSearchParams(window.location.search);
+      const picker = document.getElementById('orderPicker');
+      const wrap = document.getElementById('trackingContainer');
+
+      if (!orders.length) {
+        picker.hidden = true;
+        wrap.innerHTML = `
+          <div style="text-align:center;padding:2rem;">
+            <h2 style="margin:0 0 0.5rem;">No Orders Found to Track</h2>
+            <a href="home.html" class="btn btn-purple" style="margin-top:0.75rem;">Shop Something Useless →</a>
+          </div>`;
+        return;
+      }
+
+      let activeId = params.get('id') || orders[0].orderId;
+      if (!orders.some((o) => o.orderId === activeId)) activeId = orders[0].orderId;
+
+      picker.innerHTML = orders
+        .map((o) => `<option value="${o.orderId}" ${o.orderId === activeId ? 'selected' : ''}>#${o.orderId} (${o.status})</option>`)
+        .join('');
+
+      const stageNotes = {
+        Ordered: 'Your completely unnecessary order has been logged in our database.',
+        Confirmed: 'Warehouse team verified your item still has 0% practical value.',
+        Shipped: 'Empty box carefully bubble-wrapped and dispatched from Bengaluru.',
+        'Out for Delivery': 'Delivery partner is bringing pure attraction to your doorstep.',
+        Delivered: 'Delivered! Enjoy doing absolutely nothing with it.'
+      };
+
+      function renderTracker() {
+        const order = orders.find((o) => o.orderId === activeId) || orders[0];
+        const curIdx = Math.max(0, TRACKING_STAGES.indexOf(order.status));
+        const isDelivered = curIdx === TRACKING_STAGES.length - 1;
+
+        wrap.innerHTML = `
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.75rem;">
+            <div>
+              <span class="badge-purple">#${order.orderId}</span>
+              <h2 style="margin:0.45rem 0 0.2rem;">Current Status: <span style="color:var(--green);">${order.status}</span></h2>
+              <p style="margin:0;color:var(--text-muted);font-size:0.9rem;">${stageNotes[order.status] || ''}</p>
+            </div>
+            <strong style="font-size:1.2rem;">${formatINR(order.total)}</strong>
+          </div>
+
+          <div class="tracking-steps">
+            ${TRACKING_STAGES.map((stage, i) => {
+              const done = i <= curIdx;
+              const current = i === curIdx;
+              return `
+                <div class="track-step ${done ? 'done' : ''} ${current ? 'current' : ''}">
+                  <div class="track-dot">${done ? '✓' : i + 1}</div>
+                  <strong style="display:block;font-size:0.86rem;">${stage}</strong>
+                </div>`;
+            }).join('')}
+          </div>
+
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem;border-top:1px solid var(--border);padding-top:1rem;">
+            <div style="font-size:0.86rem;color:var(--text-muted);">
+              <strong>Delivering To:</strong> ${order.customerName} · ${order.address}
+            </div>
+            <div style="display:flex;gap:0.65rem;flex-wrap:wrap;">
+              ${!isDelivered ? `<button type="button" id="advanceStageBtn" class="btn btn-purple btn-sm">Simulate Next Stage →</button>` : `<span class="badge-offer">DELIVERY COMPLETED ✓</span>`}
+              <a href="orders.html" class="btn btn-outline btn-sm">All Orders</a>
+            </div>
+          </div>`;
+
+        const advBtn = document.getElementById('advanceStageBtn');
+        if (advBtn) {
+          advBtn.addEventListener('click', async () => {
+            try {
+              const updated = await advanceOrderStatus(order.orderId);
+              orders = orders.map((o) => (o.orderId === updated.orderId ? updated : o));
+              picker.querySelector(`option[value="${updated.orderId}"]`).textContent = `#${updated.orderId} (${updated.status})`;
+              renderTracker();
+              showToast(`Order status updated to: ${updated.status}`);
+            } catch (err) {
+              showToast(err.message);
+            }
+          });
+        }
+      }
+
+      picker.addEventListener('change', (e) => {
+        activeId = e.target.value;
+        renderTracker();
+      });
+
+      renderTracker();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,763 @@
+{
+    "users":  [
+                  {
+                      "id":  "usr_demo",
+                      "name":  "Vidiksha Rao",
+                      "username":  "vidiksha",
+                      "email":  "vidiksha@cypher.in",
+                      "phone":  "+91 98765 43210",
+                      "address":  "Indiranagar, Bengaluru, Karnataka - 560038",
+                      "bio":  "Making Uselessness Useful.",
+                      "salt":  "cypher2026salt",
+                      "passwordHash":  "da1b04e8a34e8975d3381db7e9088a25c19f5a2cbc0cc0840ac034b94179c94e",
+                      "wishlist":  [
+                                       "bottled-silence",
+                                       "invisible-umbrella",
+                                       "invisible-pen"
+                                   ],
+                      "createdAt":  "05 Dec 2026"
+                  }
+              ],
+    "products":  [
+                     {
+                         "badge":  "50% OFF",
+                         "id":  "invisible-umbrella",
+                         "category":  "Useless Fashion",
+                         "mrp":  1399,
+                         "name":  "Invisible Umbrella",
+                         "specs":  [
+                                       [
+                                           "Canopy Coverage",
+                                           "0.00%"
+                                       ],
+                                       [
+                                           "Wind Drag",
+                                           "Zero"
+                                       ],
+                                       [
+                                           "Offer",
+                                           "50% OFF + Buy 1 Get 1"
+                                       ]
+                                   ],
+                         "price":  699,
+                         "description":  "Why block rain when you can display minimalist umbrella geometry above your head? Guaranteed 0% waterproof protection and 100% confused stares.",
+                         "availability":  "In Stock (Gets You Wet)",
+                         "reviewsCount":  1240,
+                         "reviews":  [
+                                         {
+                                             "date":  "05 Dec 2026",
+                                             "rating":  5,
+                                             "comment":  "Drenched in 4 seconds, looked super stylish doing it.",
+                                             "author":  "Sneha R. (Bengaluru)"
+                                         }
+                                     ],
+                         "rating":  4.9,
+                         "image":  "assets/invisible-umbrella.jpg",
+                         "tagline":  "Architectural stainless ribs and ebony handle with 0% fabric canopy. Stay soaked with class.",
+                         "funnyBadge":  "Worst Seller"
+                     },
+                     {
+                         "badge":  "50% OFF",
+                         "id":  "waterproof-sponge",
+                         "category":  "Useless Kitchen Items",
+                         "mrp":  599,
+                         "name":  "Waterproof Sponge",
+                         "specs":  [
+                                       [
+                                           "Absorption",
+                                           "0.0 ml"
+                                       ],
+                                       [
+                                           "Dishwashing Help",
+                                           "None"
+                                       ],
+                                       [
+                                           "Offer",
+                                           "Buy 1 Get 1 Free"
+                                       ]
+                                   ],
+                         "price":  299,
+                         "description":  "Coated in aerospace-grade water-repellent foam so it glides effortlessly around spills without absorbing a single drop.",
+                         "availability":  "In Stock (Always Dry)",
+                         "reviewsCount":  1890,
+                         "reviews":  [
+                                         {
+                                             "date":  "05 Dec 2026",
+                                             "rating":  5,
+                                             "comment":  "Pushed my spilled chai cleanly onto the floor. 5/5!",
+                                             "author":  "Ananya P. (Chennai)"
+                                         }
+                                     ],
+                         "rating":  4.9,
+                         "image":  "assets/products/waterproof-sponge.jpg",
+                         "tagline":  "Hydrophobic kitchen sponge that repels 100% of water, soap, and responsibility.",
+                         "funnyBadge":  "100% Useless"
+                     },
+                     {
+                         "badge":  "50% OFF",
+                         "id":  "usb-nothing",
+                         "category":  "Weird Gadgets",
+                         "fit":  "contain",
+                         "mrp":  1599,
+                         "name":  "USB-Powered Nothing Machine",
+                         "specs":  [
+                                       [
+                                           "Storage Used",
+                                           "0 Bytes"
+                                       ],
+                                       [
+                                           "Circuit Role",
+                                           "Pure Decoration"
+                                       ],
+                                       [
+                                           "Offer",
+                                           "50% OFF"
+                                       ]
+                                   ],
+                         "price":  799,
+                         "description":  "Consumes 5V of premium electricity purely to look busy on your desk while executing zero computations.",
+                         "availability":  "In Stock (Draws Power)",
+                         "reviewsCount":  930,
+                         "reviews":  [
+                                         {
+                                             "date":  "03 Dec 2026",
+                                             "rating":  5,
+                                             "comment":  "My manager thinks it is an AI accelerator!",
+                                             "author":  "Kabir D. (Delhi)"
+                                         }
+                                     ],
+                         "rating":  4.8,
+                         "image":  "assets/products/usb-nothing.jpg",
+                         "tagline":  "Plugs into any laptop port, exposes sleek transparent circuitry, and accomplishes zero tasks.",
+                         "funnyBadge":  "Totally Unnecessary"
+                     },
+                     {
+                         "badge":  "50% OFF",
+                         "id":  "self-stirring-cup",
+                         "category":  "Useless Kitchen Items",
+                         "mrp":  899,
+                         "name":  "Self-Stirring Empty Cup",
+                         "specs":  [
+                                       [
+                                           "Liquid Capacity",
+                                           "Best Kept Empty"
+                                       ],
+                                       [
+                                           "Rotor Speed",
+                                           "1,200 Air Turns"
+                                       ],
+                                       [
+                                           "Offer",
+                                           "Buy 1 Get 1 Free"
+                                       ]
+                                   ],
+                         "price":  449,
+                         "description":  "Enjoy the hypnotic spin of invisible oxygen without the messy inconvenience of coffee or tea.",
+                         "availability":  "In Stock (Air Only)",
+                         "reviewsCount":  720,
+                         "reviews":  [
+                                         {
+                                             "date":  "02 Dec 2026",
+                                             "rating":  5,
+                                             "comment":  "Keeps my invisible espresso wonderfully mixed.",
+                                             "author":  "Meera T. (Mumbai)"
+                                         }
+                                     ],
+                         "rating":  4.7,
+                         "image":  "assets/products/self-stirring-cup.jpg",
+                         "tagline":  "Built-in vortex rotor spins pure air inside a borosilicate tumbler on a sleek dock.",
+                         "funnyBadge":  "Why Does This Exist?"
+                     },
+                     {
+                         "badge":  "50% OFF",
+                         "id":  "unwearable-slippers",
+                         "category":  "Useless Fashion",
+                         "mrp":  999,
+                         "name":  "Unwearable Spiked Slippers",
+                         "specs":  [
+                                       [
+                                           "Comfort Rating",
+                                           "-40 / 10"
+                                       ],
+                                       [
+                                           "Steps Walked",
+                                           "0 Max"
+                                       ],
+                                       [
+                                           "Offer",
+                                           "50% OFF"
+                                       ]
+                                   ],
+                         "price":  499,
+                         "description":  "Guaranteed to keep house guests from ever borrowing your indoor slippers again.",
+                         "availability":  "Only 3 Pairs Left",
+                         "reviewsCount":  410,
+                         "reviews":  [
+                                         {
+                                             "date":  "01 Dec 2026",
+                                             "rating":  4,
+                                             "comment":  "Looks bold next to the shoe rack. Never wore them!",
+                                             "author":  "Dev K. (Jaipur)"
+                                         }
+                                     ],
+                         "rating":  4.6,
+                         "image":  "assets/products/unwearable-slippers.jpg",
+                         "tagline":  "Minimalist matte slides featuring brushed metal pyramid studs directly across the footbed.",
+                         "funnyBadge":  "Worst Seller"
+                     },
+                     {
+                         "badge":  "50% OFF",
+                         "id":  "banana-case",
+                         "category":  "Ridiculous Accessories",
+                         "mrp":  799,
+                         "name":  "Giant Banana Phone Case",
+                         "specs":  [
+                                       [
+                                           "Pocket Compatibility",
+                                           "0%"
+                                       ],
+                                       [
+                                           "Potassium",
+                                           "0 mg"
+                                       ],
+                                       [
+                                           "Offer",
+                                           "Buy 1 Get 1 Free"
+                                       ]
+                                   ],
+                         "price":  399,
+                         "description":  "Protect your smartphone inside an oversized tropical fruit that fits zero jeans pockets.",
+                         "availability":  "In Stock (Zero Pocket Fit)",
+                         "reviewsCount":  1560,
+                         "reviews":  [
+                                         {
+                                             "date":  "04 Dec 2026",
+                                             "rating":  5,
+                                             "comment":  "Dropped my phone, slipped on the case instead!",
+                                             "author":  "Tara V. (Hyderabad)"
+                                         }
+                                     ],
+                         "rating":  4.9,
+                         "image":  "assets/products/banana-case.jpg",
+                         "tagline":  "Curved matte silicone banana dock with zero camera, mic, or charging cutouts.",
+                         "funnyBadge":  "Totally Unnecessary"
+                     },
+                     {
+                         "badge":  "50% OFF",
+                         "id":  "transparent-socks",
+                         "category":  "Useless Fashion",
+                         "mrp":  499,
+                         "name":  "100% Transparent Socks",
+                         "specs":  [
+                                       [
+                                           "Warmth",
+                                           "0.0%"
+                                       ],
+                                       [
+                                           "Breathability",
+                                           "Optional"
+                                       ],
+                                       [
+                                           "Offer",
+                                           "50% OFF"
+                                       ]
+                                   ],
+                         "price":  249,
+                         "description":  "Why hide your feet inside cozy cotton when everyone in the elevator can admire every toe?",
+                         "availability":  "In Stock (Crystal Clear)",
+                         "reviewsCount":  1120,
+                         "reviews":  [
+                                         {
+                                             "date":  "05 Dec 2026",
+                                             "rating":  5,
+                                             "comment":  "Instantly turned my sneakers into an aquarium.",
+                                             "author":  "Arjun M. (Mumbai)"
+                                         }
+                                     ],
+                         "rating":  4.8,
+                         "image":  "assets/products/transparent-socks.jpg",
+                         "tagline":  "Crystal-clear glossy TPU socks that showcase your toes and trap authentic humidity.",
+                         "funnyBadge":  "100% Useless"
+                     },
+                     {
+                         "badge":  "50% OFF",
+                         "id":  "anti-gravity-weight",
+                         "category":  "Funny Home Products",
+                         "fit":  "contain",
+                         "mrp":  1299,
+                         "name":  "Frictionless Orb Paperweight",
+                         "specs":  [
+                                       [
+                                           "Papers Held",
+                                           "0"
+                                       ],
+                                       [
+                                           "Grip Coefficient",
+                                           "0.01"
+                                       ],
+                                       [
+                                           "Offer",
+                                           "50% OFF"
+                                       ]
+                                   ],
+                         "price":  649,
+                         "description":  "Instead of keeping messy papers anchored down, it admires itself while papers blow across the room.",
+                         "availability":  "In Stock (Rolls Everywhere)",
+                         "reviewsCount":  840,
+                         "reviews":  [
+                                         {
+                                             "date":  "03 Dec 2026",
+                                             "rating":  5,
+                                             "comment":  "Stunning floral glass ball, my desk papers still flew away.",
+                                             "author":  "Neha G. (Kolkata)"
+                                         }
+                                     ],
+                         "rating":  4.9,
+                         "image":  "assets/products/anti-gravity-weight.jpg",
+                         "tagline":  "Collector crystal sphere engineered to gracefully slide off any stack of urgent documents.",
+                         "funnyBadge":  "Why Does This Exist?"
+                     },
+                     {
+                         "badge":  "50% OFF",
+                         "id":  "silent-alarm",
+                         "category":  "Funny Home Products",
+                         "mrp":  1099,
+                         "name":  "Silent Alarm Clock",
+                         "specs":  [
+                                       [
+                                           "Alarm Volume",
+                                           "0.0 dB"
+                                       ],
+                                       [
+                                           "Bell Striker",
+                                           "Removed"
+                                       ],
+                                       [
+                                           "Offer",
+                                           "Buy 1 Get 1 Free"
+                                       ]
+                                   ],
+                         "price":  549,
+                         "description":  "Wakes you up with zero decibels and gentle moral encouragement while you sleep past 11:00 AM.",
+                         "availability":  "In Stock (Zero Ringing)",
+                         "reviewsCount":  2340,
+                         "reviews":  [
+                                         {
+                                             "date":  "05 Dec 2026",
+                                             "rating":  5,
+                                             "comment":  "Slept through 3 exams peacefully. 5 stars!",
+                                             "author":  "Vikram B. (Kochi)"
+                                         }
+                                     ],
+                         "rating":  5,
+                         "image":  "assets/products/silent-alarm.jpg",
+                         "tagline":  "Classic twin-bell metal desk clock engineered without a bell striker so it never wakes you.",
+                         "funnyBadge":  "Worst Seller"
+                     },
+                     {
+                         "badge":  "50% OFF",
+                         "id":  "digital-nothing-box",
+                         "category":  "Totally Unnecessary Products",
+                         "mrp":  1999,
+                         "name":  "Digital Nothing Box",
+                         "specs":  [
+                                       [
+                                           "Contents",
+                                           "100% Empty Air"
+                                       ],
+                                       [
+                                           "Prestige",
+                                           "Infinite"
+                                       ],
+                                       [
+                                           "Offer",
+                                           "50% OFF"
+                                       ]
+                                   ],
+                         "price":  999,
+                         "description":  "Spotlight absolutely nothing in your living room with our illuminated collector Nothing Box.",
+                         "availability":  "1 Left (Air Included)",
+                         "reviewsCount":  510,
+                         "reviews":  [
+                                         {
+                                             "date":  "04 Dec 2026",
+                                             "rating":  5,
+                                             "comment":  "Guests keep asking what invisible sculpture is inside!",
+                                             "author":  "Priya N. (Bengaluru)"
+                                         }
+                                     ],
+                         "rating":  4.9,
+                         "image":  "assets/hero-vitrine.jpg",
+                         "tagline":  "Museum-grade glass vitrine safeguarding pure unbothered empty space inside.",
+                         "funnyBadge":  "100% Useless"
+                     },
+                     {
+                         "badge":  "50% OFF",
+                         "id":  "smart-spoon",
+                         "category":  "Useless Kitchen Items",
+                         "fit":  "contain",
+                         "mrp":  699,
+                         "name":  "Minimalist Manual Smart Spoon",
+                         "specs":  [
+                                       [
+                                           "Soup Scoop",
+                                           "12 ml (Offline)"
+                                       ],
+                                       [
+                                           "Smart Chips Inside",
+                                           "0"
+                                       ],
+                                       [
+                                           "Offer",
+                                           "50% OFF"
+                                       ]
+                                   ],
+                         "price":  349,
+                         "description":  "Elevate everyday eating into a thrilling software license agreement with zero hardware sensors inside.",
+                         "availability":  "In Stock (Requires App)",
+                         "reviewsCount":  680,
+                         "reviews":  [
+                                         {
+                                             "date":  "02 Dec 2026",
+                                             "rating":  5,
+                                             "comment":  "My dal got cold waiting for firmware sync. Love it!",
+                                             "author":  "Karan J. (Chandigarh)"
+                                         }
+                                     ],
+                         "rating":  4.7,
+                         "image":  "assets/products/smart-spoon.jpg",
+                         "tagline":  "Brushed steel soup spoon whose handle refuses Bluetooth connection until your soup gets cold.",
+                         "funnyBadge":  "Totally Unnecessary"
+                     },
+                     {
+                         "badge":  "50% OFF",
+                         "id":  "cursorless-mouse",
+                         "category":  "Weird Gadgets",
+                         "fit":  "contain",
+                         "mrp":  1199,
+                         "name":  "Sensor-Free Wireless Mouse",
+                         "specs":  [
+                                       [
+                                           "Optical DPI",
+                                           "0 DPI"
+                                       ],
+                                       [
+                                           "Wrong Clicks",
+                                           "Zero"
+                                       ],
+                                       [
+                                           "Offer",
+                                           "50% OFF + BOGO"
+                                       ]
+                                   ],
+                         "price":  599,
+                         "description":  "Perfect for deep work: click around comfortably all afternoon without accidentally closing spreadsheets.",
+                         "availability":  "In Stock (Zero DPI)",
+                         "reviewsCount":  890,
+                         "reviews":  [
+                                         {
+                                             "date":  "05 Dec 2026",
+                                             "rating":  5,
+                                             "comment":  "Scroll wheel feels buttery smooth while doing nothing.",
+                                             "author":  "Siddharth M. (Noida)"
+                                         }
+                                     ],
+                         "rating":  4.8,
+                         "image":  "assets/products/cursorless-mouse.jpg",
+                         "tagline":  "Ergonomic wireless mouse plus USB receiver engineered with 0 DPI so your cursor never moves.",
+                         "funnyBadge":  "Totally Unnecessary"
+                     },
+                     {
+                         "badge":  "50% OFF",
+                         "id":  "solar-flashlight",
+                         "category":  "Weird Gadgets",
+                         "fit":  "contain",
+                         "mrp":  1499,
+                         "name":  "Solar-Powered Night Flashlight",
+                         "specs":  [
+                                       [
+                                           "Night Output",
+                                           "0 Lumens"
+                                       ],
+                                       [
+                                           "Daylight Output",
+                                           "Pointless"
+                                       ],
+                                       [
+                                           "Offer",
+                                           "50% OFF"
+                                       ]
+                                   ],
+                         "price":  749,
+                         "description":  "Zero internal battery storage ensures crisp illumination exclusively when the sun is already up.",
+                         "availability":  "In Stock (Sun Required)",
+                         "reviewsCount":  1150,
+                         "reviews":  [
+                                         {
+                                             "date":  "04 Dec 2026",
+                                             "rating":  5,
+                                             "comment":  "Tried checking under my bed at night. Still pitch dark!",
+                                             "author":  "Aarav T. (Ahmedabad)"
+                                         }
+                                     ],
+                         "rating":  4.9,
+                         "image":  "assets/products/solar-flashlight.jpg",
+                         "tagline":  "Real-time direct solar torch with no battery—works brightest in broad noon sunlight.",
+                         "funnyBadge":  "Why Does This Exist?"
+                     },
+                     {
+                         "badge":  "50% OFF",
+                         "id":  "bottled-silence",
+                         "category":  "Totally Unnecessary Products",
+                         "mrp":  999,
+                         "name":  "Bottled 3:14 AM Silence",
+                         "specs":  [
+                                       [
+                                           "Audio Level",
+                                           "0.00 dB"
+                                       ],
+                                       [
+                                           "Uses",
+                                           "0 (Do Not Open)"
+                                       ],
+                                       [
+                                           "Offer",
+                                           "Buy 1 Get 1 Free"
+                                       ]
+                                   ],
+                         "price":  499,
+                         "description":  "Captured at 3:14 AM during peak quietness. Keep sealed on a shelf for maximum aesthetic peace.",
+                         "availability":  "In Stock (Unopened)",
+                         "reviewsCount":  1420,
+                         "reviews":  [
+                                         {
+                                             "date":  "05 Dec 2026",
+                                             "rating":  5,
+                                             "comment":  "Opened it in class. Nobody noticed. 5/5.",
+                                             "author":  "Arjun M. (Mumbai)"
+                                         }
+                                     ],
+                         "rating":  4.9,
+                         "image":  "assets/bottled-silence.jpg",
+                         "tagline":  "Hand-sealed crystal jar containing pure library silence. Open once to immediately ruin it.",
+                         "funnyBadge":  "100% Useless"
+                     },
+                     {
+                         "badge":  "50% OFF",
+                         "id":  "unfinished-notebook",
+                         "category":  "Totally Unnecessary Products",
+                         "mrp":  799,
+                         "name":  "Unfinished Strategy Notebook",
+                         "specs":  [
+                                       [
+                                           "Intact Pages",
+                                           "38"
+                                       ],
+                                       [
+                                           "Missing Pages",
+                                           "102"
+                                       ],
+                                       [
+                                           "Offer",
+                                           "50% OFF"
+                                       ]
+                                   ],
+                         "price":  399,
+                         "description":  "Arrives pre-abandoned mid-binding so you never feel guilty about leaving half a notebook blank.",
+                         "availability":  "In Stock (Half Missing)",
+                         "reviewsCount":  790,
+                         "reviews":  [
+                                         {
+                                             "date":  "04 Dec 2026",
+                                             "rating":  5,
+                                             "comment":  "Finally a notebook that matches my productivity.",
+                                             "author":  "Riya S. (Pune)"
+                                         }
+                                     ],
+                         "rating":  4.8,
+                         "image":  "assets/unfinished-notebook.jpg",
+                         "tagline":  "38 blank pages followed by 102 missing ones, honoring every project you quit halfway.",
+                         "funnyBadge":  "Totally Unnecessary"
+                     },
+                     {
+                         "badge":  "50% OFF",
+                         "id":  "pre-melted-ice",
+                         "category":  "Useless Kitchen Items",
+                         "mrp":  599,
+                         "name":  "Pre-Melted Ice Cubes (Set of 6)",
+                         "specs":  [
+                                       [
+                                           "Temperature",
+                                           "24°C Room Temp"
+                                       ],
+                                       [
+                                           "State",
+                                           "Liquid"
+                                       ],
+                                       [
+                                           "Offer",
+                                           "Buy 1 Get 1 Free"
+                                       ]
+                                   ],
+                         "price":  299,
+                         "description":  "Zero freezer burn, zero waiting to melt—just pure, refreshing ambient tap water served luxuriously.",
+                         "availability":  "In Stock (24°C Liquid)",
+                         "reviewsCount":  3110,
+                         "reviews":  [
+                                         {
+                                             "date":  "05 Dec 2026",
+                                             "rating":  5,
+                                             "comment":  "Zero frostbite risk!",
+                                             "author":  "Ananya P. (Chennai)"
+                                         }
+                                     ],
+                         "rating":  5,
+                         "image":  "assets/pre-melted-ice.jpg",
+                         "tagline":  "Six artisanally thawed room-temperature water cubes in brushed steel with silver tongs.",
+                         "funnyBadge":  "Why Does This Exist?"
+                     },
+                     {
+                         "badge":  "50% OFF",
+                         "id":  "mute-speaker",
+                         "category":  "Weird Gadgets",
+                         "mrp":  1699,
+                         "name":  "0 dB Acoustic Silence Speaker",
+                         "specs":  [
+                                       [
+                                           "Max Output",
+                                           "0.00 dB"
+                                       ],
+                                       [
+                                           "Bass",
+                                           "Imaginary"
+                                       ],
+                                       [
+                                           "Offer",
+                                           "50% OFF"
+                                       ]
+                                   ],
+                         "price":  849,
+                         "description":  "Blast absolute quiet at 100% volume without ever bothering your neighbours or roommates.",
+                         "availability":  "In Stock (Always Quiet)",
+                         "reviewsCount":  1280,
+                         "reviews":  [
+                                         {
+                                             "date":  "05 Dec 2026",
+                                             "rating":  5,
+                                             "comment":  "Played silence all night. Peaceful!",
+                                             "author":  "Rohan S. (Hyderabad)"
+                                         }
+                                     ],
+                         "rating":  4.8,
+                         "image":  "assets/products/mute-speaker.jpg",
+                         "tagline":  "Wireless cylindrical speaker engineered to output crisp, distortion-free zero decibels.",
+                         "funnyBadge":  "Totally Unnecessary"
+                     }
+                 ],
+    "orders":  [
+                   {
+                       "orderId":  "CYPHER-4092",
+                       "username":  "vidiksha",
+                       "customerName":  "Vidiksha Rao",
+                       "phone":  "+91 98765 43210",
+                       "address":  "Indiranagar, Bengaluru, Karnataka - 560038",
+                       "paymentMethod":  "CYPHER UPI (0% ROI Pay)",
+                       "items":  [
+                                     {
+                                         "id":  "bottled-silence",
+                                         "name":  "Bottled Silence (2026 Vintage)",
+                                         "price":  799,
+                                         "qty":  1,
+                                         "image":  "assets/bottled-silence.jpg"
+                                     }
+                                 ],
+                       "subtotal":  799,
+                       "discount":  0,
+                       "total":  799,
+                       "status":  "Delivered",
+                       "createdAt":  "04 Dec 2026"
+                   }
+               ],
+    "pickupLocations":  [
+                            {
+                                "id":  "hub-blr-indiranagar",
+                                "lockerCode":  "BLR-001",
+                                "lng":  77.6408,
+                                "city":  "Bengaluru",
+                                "hours":  "10:00 AM – 9:30 PM (Daily)",
+                                "name":  "CIPHER Flagship Vault — Indiranagar",
+                                "address":  "100 Feet Road, HAL 2nd Stage, Indiranagar, Bengaluru 560038",
+                                "stockNote":  "Full stock of Invisible Umbrellas \u0026 Bottled Silence",
+                                "lat":  12.9784
+                            },
+                            {
+                                "id":  "hub-blr-koramangala",
+                                "lockerCode":  "BLR-002",
+                                "lng":  77.6245,
+                                "city":  "Bengaluru",
+                                "hours":  "10:30 AM – 9:00 PM (Daily)",
+                                "name":  "CIPHER Express Shelf — Koramangala",
+                                "address":  "80 Feet Road, 4th Block, Koramangala, Bengaluru 560034",
+                                "stockNote":  "Instant BOGO pickup locker available",
+                                "lat":  12.9352
+                            },
+                            {
+                                "id":  "hub-blr-mgroad",
+                                "lockerCode":  "BLR-003",
+                                "lng":  77.6066,
+                                "city":  "Bengaluru",
+                                "hours":  "9:00 AM – 10:00 PM (Mon–Sun)",
+                                "name":  "CIPHER Metro Kiosk — MG Road",
+                                "address":  "Church Street Junction, MG Road Metro, Bengaluru 560001",
+                                "stockNote":  "30-second empty box handover guarantee",
+                                "lat":  12.9756
+                            },
+                            {
+                                "id":  "hub-blr-whitefield",
+                                "lockerCode":  "BLR-004",
+                                "lng":  77.7499,
+                                "city":  "Bengaluru",
+                                "hours":  "11:00 AM – 8:30 PM (Daily)",
+                                "name":  "CIPHER Tech Park Booth — Whitefield",
+                                "address":  "ITPL Main Road, Brookefield, Whitefield, Bengaluru 560066",
+                                "stockNote":  "Ideal for USB Nothing Machines \u0026 Dead Mice",
+                                "lat":  12.9698
+                            },
+                            {
+                                "id":  "hub-bom-bandra",
+                                "lockerCode":  "BOM-001",
+                                "lng":  72.8295,
+                                "city":  "Mumbai",
+                                "hours":  "10:00 AM – 9:30 PM (Daily)",
+                                "name":  "CIPHER Atelier Pickup — Bandra West",
+                                "address":  "Hill Road, Bandra West, Mumbai, Maharashtra 400050",
+                                "stockNote":  "Luxury gift wrap for Pre-Melted Ice included",
+                                "lat":  19.0596
+                            },
+                            {
+                                "id":  "hub-del-cp",
+                                "lockerCode":  "DEL-001",
+                                "lng":  77.2167,
+                                "city":  "Delhi",
+                                "hours":  "10:00 AM – 9:00 PM (Daily)",
+                                "name":  "CIPHER Zero Lounge — Connaught Place",
+                                "address":  "Block B, Inner Circle, Connaught Place, New Delhi 110001",
+                                "stockNote":  "Certified zero-utility dispatch desk",
+                                "lat":  28.6315
+                            },
+                            {
+                                "id":  "hub-hyd-jubilee",
+                                "lockerCode":  "HYD-001",
+                                "lng":  78.4071,
+                                "city":  "Hyderabad",
+                                "hours":  "10:30 AM – 9:30 PM (Daily)",
+                                "name":  "CIPHER Pointless Pod — Jubilee Hills",
+                                "address":  "Road No. 36, Jubilee Hills, Hyderabad, Telangana 500033",
+                                "stockNote":  "Same-day banana phone case pickup",
+                                "lat":  17.4326
+                            }
+                        ],
+    "sessions":  [
+
+                 ]
+}

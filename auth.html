@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login / Sign Up — CIPHER | Making Uselessness Useful.</title>
+  <link rel="icon" type="image/jpeg" href="assets/brand-logo.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/cypher.css" />
+</head>
+<body>
+  <div class="promo-ribbon">CIPHER · THE WORLD'S MOST USELESS COMPANY · MAKING USELESSNESS USEFUL.</div>
+
+  <main class="page-main" style="min-height:calc(100vh - 2rem);display:flex;align-items:center;">
+    <div class="container">
+      <div class="panel-card two-col" style="padding:0;overflow:hidden;border:1.5px solid var(--purple);">
+        <!-- Left Panel -->
+        <div style="background:linear-gradient(150deg,#0b0b11 0%,#3b0764 55%,#1f102e 100%);color:#ffffff;padding:clamp(1.5rem,4vw,2.75rem);display:flex;flex-direction:column;justify-content:space-between;gap:1.5rem;">
+          <div>
+            <a href="welcome.html" class="btn btn-outline btn-sm" style="margin-bottom:1.25rem;">← Back to Welcome</a>
+            <div class="brand-lockup" style="margin-bottom:1.1rem;">
+              <span class="brand-logo-box"><img src="assets/brand-logo.jpg" alt="CIPHER Logo" /></span>
+              <span class="brand-name"><strong>CIPHER</strong><small>Making Uselessness Useful.</small></span>
+            </div>
+            <h1 style="margin:0.5rem 0 0.65rem;font-size:clamp(1.7rem,3.3vw,2.35rem);line-height:1.12;color:#ffffff;">
+              Join the Most Useless Shopping Revolution.
+            </h1>
+            <p style="margin:0;color:#d1d5db;font-size:0.94rem;">
+              Create an account or log in to unlock 50% OFF Mega Sale deals, save your wishlist, and track your pointless orders.
+            </p>
+          </div>
+          <div style="font-family:var(--font-mono);font-size:0.74rem;color:#fef08a;">
+            DEMO ACCOUNT: vidiksha@cypher.in / cipher123
+          </div>
+        </div>
+
+        <!-- Right Login / Registration Interface -->
+        <div style="padding:clamp(1.5rem,4vw,2.75rem);display:flex;flex-direction:column;gap:1rem;">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;background:var(--surface);padding:0.35rem;border-radius:10px;border:1px solid var(--border);">
+            <button type="button" class="btn btn-purple" id="tabLoginBtn">Login</button>
+            <button type="button" class="btn btn-outline" id="tabSignUpBtn" style="border-color:transparent;">Create Account</button>
+          </div>
+
+          <p class="msg-success" id="authSuccess" hidden></p>
+          <p class="msg-error" id="authError" hidden></p>
+
+          <!-- Login Form -->
+          <form id="loginForm" style="display:flex;flex-direction:column;gap:0.9rem;">
+            <div class="form-field">
+              <label for="loginIdentifier">Email or Username</label>
+              <input type="text" id="loginIdentifier" placeholder="e.g., vidiksha@cipher.in" required />
+            </div>
+            <div class="form-field">
+              <label for="loginPassword">Password</label>
+              <input type="password" id="loginPassword" placeholder="Enter your password" minlength="4" required />
+            </div>
+            <button type="submit" class="btn btn-purple btn-lg full-width">Login →</button>
+          </form>
+
+          <!-- Sign Up Form -->
+          <form id="signUpForm" hidden style="display:flex;flex-direction:column;gap:0.85rem;">
+            <div class="form-field">
+              <label for="suName">Full Name</label>
+              <input type="text" id="suName" placeholder="e.g., Vidiksha Rao" required />
+            </div>
+            <div class="form-field">
+              <label for="suEmail">Email Address</label>
+              <input type="email" id="suEmail" placeholder="you@example.com" required />
+            </div>
+            <div class="form-field">
+              <label for="suPass">Password</label>
+              <input type="password" id="suPass" placeholder="Minimum 6 characters" minlength="6" required />
+            </div>
+            <button type="submit" class="btn btn-orange btn-lg full-width">Create Account →</button>
+          </form>
+
+          <button type="button" class="btn btn-black full-width" id="demoLoginBtn">
+            1-Click Demo Login (Vidiksha)
+          </button>
+
+          <div style="text-align:center;font-size:0.84rem;color:var(--ink-muted);">
+            <a href="home.html" style="color:var(--purple);font-weight:700;text-decoration:underline;">Continue as Guest to Home →</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/cypher-api.js"></script>
+  <script>
+    (() => {
+      const { apiRequest, setUser } = window.CIPHER;
+      const tabLogin = document.getElementById('tabLoginBtn');
+      const tabSignUp = document.getElementById('tabSignUpBtn');
+      const loginForm = document.getElementById('loginForm');
+      const signUpForm = document.getElementById('signUpForm');
+      const errEl = document.getElementById('authError');
+      const okEl = document.getElementById('authSuccess');
+
+      function switchTab(mode) {
+        const isLogin = mode === 'login';
+        loginForm.hidden = !isLogin;
+        signUpForm.hidden = isLogin;
+        tabLogin.className = isLogin ? 'btn btn-purple' : 'btn btn-outline';
+        tabSignUp.className = !isLogin ? 'btn btn-orange' : 'btn btn-outline';
+        errEl.hidden = true;
+      }
+
+      tabLogin.addEventListener('click', () => switchTab('login'));
+      tabSignUp.addEventListener('click', () => switchTab('signup'));
+
+      loginForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        errEl.hidden = true;
+        okEl.hidden = true;
+        try {
+          const data = await apiRequest('/api/auth/login', {
+            method: 'POST',
+            body: JSON.stringify({
+              identifier: document.getElementById('loginIdentifier').value.trim(),
+              password: document.getElementById('loginPassword').value
+            })
+          });
+          setUser(data.user, data.token);
+          window.location.href = 'home.html';
+        } catch (err) {
+          errEl.textContent = err.message;
+          errEl.hidden = false;
+        }
+      });
+
+      signUpForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        errEl.hidden = true;
+        okEl.hidden = true;
+        const name = document.getElementById('suName').value.trim();
+        const email = document.getElementById('suEmail').value.trim();
+        const password = document.getElementById('suPass').value;
+
+        if (name.length < 2) {
+          errEl.textContent = 'Please enter your full name.';
+          errEl.hidden = false;
+          return;
+        }
+        try {
+          const username = email.split('@')[0].replace(/[^a-zA-Z0-9_.-]/g, '') + Math.floor(10 + Math.random() * 89);
+          const data = await apiRequest('/api/auth/signup', {
+            method: 'POST',
+            body: JSON.stringify({ name, username, email, password, phone: '', address: '' })
+          });
+          signUpForm.reset();
+          switchTab('login');
+          document.getElementById('loginIdentifier').value = email;
+          okEl.textContent = `✓ Account created for ${data.user.name}! Please login below.`;
+          okEl.hidden = false;
+        } catch (err) {
+          errEl.textContent = err.message;
+          errEl.hidden = false;
+        }
+      });
+
+      document.getElementById('demoLoginBtn').addEventListener('click', async () => {
+        try {
+          const data = await apiRequest('/api/auth/login', {
+            method: 'POST',
+            body: JSON.stringify({ identifier: 'vidiksha', password: 'cipher123' })
+          });
+          setUser(data.user, data.token);
+          window.location.href = 'home.html';
+        } catch (err) {
+          errEl.textContent = err.message;
+          errEl.hidden = false;
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

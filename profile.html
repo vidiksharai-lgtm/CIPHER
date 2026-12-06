@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>User Profile — CIPHER</title>
+  <link rel="icon" type="image/jpeg" href="assets/brand-logo.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/cypher.css" />
+</head>
+<body>
+  <div id="appHeader"></div>
+
+  <main class="page-main">
+    <div class="container">
+      <div id="profileContainer" style="width:min(780px,100%);margin-inline:auto;"></div>
+    </div>
+  </main>
+
+  <div id="appFooter"></div>
+  <div id="appBottomNav"></div>
+
+  <script src="js/cypher-api.js"></script>
+  <script>
+    (async () => {
+      const {
+        renderShell,
+        getUser,
+        setUser,
+        apiRequest,
+        fetchOrders,
+        getWishlistIds,
+        showToast
+      } = window.CIPHER;
+
+      renderShell('profile');
+      const wrap = document.getElementById('profileContainer');
+      const user = getUser();
+
+      if (!user) {
+        wrap.innerHTML = `
+          <div class="panel-card" style="text-align:center;padding:2.5rem;">
+            <span class="badge-purple">GUEST MODE</span>
+            <h1 style="margin:0.75rem 0 0.5rem;">Sign In to Manage Your Profile</h1>
+            <p style="margin:0 0 1.4rem;color:var(--text-muted);">Log in or create a CIPHER account to save your profile, wishlist, and order history.</p>
+            <a href="auth.html" class="btn btn-purple btn-lg">Go to Login / Sign Up →</a>
+          </div>`;
+        return;
+      }
+
+      let orders = [];
+      try { orders = await fetchOrders(); } catch { /* ignore */ }
+      const initial = (user.name || user.username).trim().charAt(0).toUpperCase();
+
+      wrap.innerHTML = `
+        <div class="panel-card">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem;padding-bottom:1.15rem;border-bottom:1px solid var(--border);margin-bottom:1.25rem;">
+            <div style="display:flex;align-items:center;gap:1rem;">
+              <div style="width:4rem;height:4rem;border-radius:50%;background:linear-gradient(135deg,var(--purple-600),var(--pink-accent));display:grid;place-items:center;font-size:1.65rem;font-weight:800;">${initial}</div>
+              <div>
+                <span class="badge-purple">CIPHER MEMBER</span>
+                <h1 style="margin:0.35rem 0 0.1rem;font-size:1.45rem;">${user.name}</h1>
+                <span style="font-size:0.84rem;color:var(--text-muted);">@${user.username} · Joined ${user.createdAt || 'Today'}</span>
+              </div>
+            </div>
+            <button type="button" id="logoutBtn" class="btn btn-outline btn-sm">Log Out</button>
+          </div>
+
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:0.75rem;margin-bottom:1.4rem;">
+            <a href="wishlist.html" style="background:var(--bg-elevated);border:1px solid var(--border);border-radius:10px;padding:0.8rem;text-align:center;">
+              <strong style="display:block;font-size:1.2rem;color:var(--purple-300);">${getWishlistIds().length}</strong>
+              <span style="font-size:0.78rem;color:var(--text-muted);">Wishlist Items</span>
+            </a>
+            <a href="orders.html" style="background:var(--bg-elevated);border:1px solid var(--border);border-radius:10px;padding:0.8rem;text-align:center;">
+              <strong style="display:block;font-size:1.2rem;color:var(--purple-300);">${orders.length}</strong>
+              <span style="font-size:0.78rem;color:var(--text-muted);">My Orders</span>
+            </a>
+            <div style="background:var(--bg-elevated);border:1px solid var(--border);border-radius:10px;padding:0.8rem;text-align:center;">
+              <strong style="display:block;font-size:1.2rem;color:var(--green);">0.00%</strong>
+              <span style="font-size:0.78rem;color:var(--text-muted);">Utility Score</span>
+            </div>
+          </div>
+
+          <form id="profileForm" style="display:flex;flex-direction:column;gap:0.9rem;">
+            <div class="form-row-2">
+              <div class="form-field"><label for="pName">Full Name</label><input type="text" id="pName" value="${user.name || ''}" required /></div>
+              <div class="form-field"><label for="pUsername">Username</label><input type="text" id="pUsername" value="${user.username || ''}" readonly style="opacity:0.65;" /></div>
+            </div>
+            <div class="form-row-2">
+              <div class="form-field"><label for="pEmail">Email</label><input type="email" id="pEmail" value="${user.email || ''}" required /></div>
+              <div class="form-field"><label for="pPhone">Mobile Number</label><input type="tel" id="pPhone" value="${user.phone || ''}" /></div>
+            </div>
+            <div class="form-field"><label for="pAddress">Saved Delivery Address</label><input type="text" id="pAddress" value="${user.address || ''}" /></div>
+            <div class="form-field"><label for="pBio">Bio / Tagline</label><input type="text" id="pBio" value="${user.bio || ''}" /></div>
+
+            <div style="background:var(--bg-elevated);border:1px solid var(--border);border-radius:10px;padding:0.9rem;">
+              <strong style="display:block;font-size:0.84rem;margin-bottom:0.55rem;color:var(--purple-300);">Change Password (Optional)</strong>
+              <div class="form-row-2">
+                <div class="form-field"><label for="pCurPass">Current Password</label><input type="password" id="pCurPass" placeholder="Current password" /></div>
+                <div class="form-field"><label for="pNewPass">New Password</label><input type="password" id="pNewPass" minlength="6" placeholder="Min 6 chars" /></div>
+              </div>
+            </div>
+
+            <p class="msg-error" id="pErr" hidden></p>
+            <p class="msg-success" id="pOk" hidden></p>
+
+            <button type="submit" class="btn btn-purple btn-lg">Save Profile to Database</button>
+          </form>
+        </div>`;
+
+      document.getElementById('logoutBtn').addEventListener('click', () => {
+        setUser(null);
+        window.location.href = 'auth.html';
+      });
+
+      document.getElementById('profileForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const err = document.getElementById('pErr');
+        const ok = document.getElementById('pOk');
+        err.hidden = true;
+        ok.hidden = true;
+        try {
+          const data = await apiRequest('/api/profile', {
+            method: 'PUT',
+            body: JSON.stringify({
+              username: user.username,
+              name: document.getElementById('pName').value.trim(),
+              email: document.getElementById('pEmail').value.trim(),
+              phone: document.getElementById('pPhone').value.trim(),
+              address: document.getElementById('pAddress').value.trim(),
+              bio: document.getElementById('pBio').value.trim(),
+              currentPassword: document.getElementById('pCurPass').value,
+              newPassword: document.getElementById('pNewPass').value
+            })
+          });
+          setUser(data.user);
+          renderShell('profile');
+          document.getElementById('pCurPass').value = '';
+          document.getElementById('pNewPass').value = '';
+          ok.textContent = '✓ Profile updated in database!';
+          ok.hidden = false;
+          showToast('Profile saved!');
+        } catch (ex) {
+          err.textContent = ex.message;
+          err.hidden = false;
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

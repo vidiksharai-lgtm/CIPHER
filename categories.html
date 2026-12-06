@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Categories — CIPHER | Making Uselessness Useful.</title>
+  <link rel="icon" type="image/jpeg" href="assets/brand-logo.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/cypher.css" />
+</head>
+<body>
+  <div id="appHeader"></div>
+
+  <main class="page-main">
+    <div class="container">
+      <span class="badge-purple">6 CREATIVE CATEGORIES</span>
+      <h1 style="margin:0.5rem 0 0.4rem;font-size:clamp(1.75rem,3.5vw,2.4rem);">Product Categories</h1>
+      <p style="margin:0 0 1.5rem;color:var(--ink-muted);">Explore every aisle of completely unnecessary ingenuity.</p>
+
+      <div id="catCardsGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;margin-bottom:2rem;"></div>
+
+      <h2 id="catHeading" style="margin:0 0 1rem;font-size:1.35rem;">All Products</h2>
+      <div class="product-grid" id="catProductGrid"></div>
+    </div>
+  </main>
+
+  <div id="appFooter"></div>
+  <div id="appBottomNav"></div>
+
+  <script src="js/cypher-api.js"></script>
+  <script>
+    (async () => {
+      const { CATEGORIES, renderShell, fetchProducts, renderProductCard, addToCart, toggleWishlist, openQuickView, formatINR, showToast } = window.CIPHER;
+      renderShell('categories');
+
+      const products = await fetchProducts();
+      const params = new URLSearchParams(window.location.search);
+      let selected = params.get('cat') || 'All';
+
+      const icons = {
+        'Useless Fashion': '☂️',
+        'Weird Gadgets': '🔌',
+        'Funny Home Products': '🕰️',
+        'Useless Kitchen Items': '🧽',
+        'Ridiculous Accessories': '🍌',
+        'Totally Unnecessary Products': '📦'
+      };
+
+      const cardsEl = document.getElementById('catCardsGrid');
+      const gridEl = document.getElementById('catProductGrid');
+      const headingEl = document.getElementById('catHeading');
+
+      function renderAll() {
+        cardsEl.innerHTML = ['All', ...CATEGORIES].map((cat) => {
+          const count = cat === 'All' ? products.length : products.filter((p) => p.category === cat).length;
+          const active = selected === cat;
+          return `
+            <button type="button" class="panel-card" data-select-cat="${cat}" style="text-align:left;cursor:pointer;border:2px solid ${active ? 'var(--purple)' : 'var(--border)'};background:${active ? 'var(--purple-light)' : 'var(--white)'};">
+              <div style="font-size:1.75rem;margin-bottom:0.4rem;">${icons[cat] || '✨'}</div>
+              <strong style="display:block;font-size:0.96rem;">${cat}</strong>
+              <span style="font-size:0.78rem;color:var(--ink-muted);">${count} item(s)</span>
+            </button>`;
+        }).join('');
+
+        const filtered = selected === 'All' ? products : products.filter((p) => p.category === selected);
+        headingEl.textContent = selected === 'All' ? `All Products (${filtered.length})` : `${selected} (${filtered.length})`;
+        gridEl.innerHTML = filtered.map(renderProductCard).join('');
+      }
+
+      cardsEl.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-select-cat]');
+        if (!b) return;
+        selected = b.dataset.selectCat;
+        renderAll();
+      });
+
+      gridEl.addEventListener('click', async (e) => {
+        const qBtn = e.target.closest('[data-quick]');
+        if (qBtn) {
+          const p = products.find((x) => x.id === qBtn.dataset.quick);
+          if (p) openQuickView(p);
+          return;
+        }
+        const addBtn = e.target.closest('[data-add]');
+        if (addBtn) {
+          const p = products.find((x) => x.id === addBtn.dataset.add);
+          if (p) { addToCart(p, 1); showToast(`Added ${p.name} (${formatINR(p.price)}) to Cart!`); }
+          return;
+        }
+        const likeBtn = e.target.closest('[data-like]');
+        if (likeBtn) {
+          const liked = await toggleWishlist(likeBtn.dataset.like);
+          likeBtn.classList.toggle('liked', liked);
+          likeBtn.textContent = liked ? '♥' : '♡';
+          showToast(liked ? 'Added to Wishlist ♥' : 'Removed from Wishlist');
+        }
+      });
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

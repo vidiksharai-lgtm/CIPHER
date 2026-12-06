@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wishlist — CIPHER | Making Uselessness Useful.</title>
+  <link rel="icon" type="image/jpeg" href="assets/brand-logo.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/cypher.css" />
+</head>
+<body>
+  <div id="appHeader"></div>
+
+  <main class="page-main">
+    <div class="container">
+      <span class="badge-purple">SAVED FOR LATER REGRET</span>
+      <h1 style="margin:0.55rem 0 0.4rem;font-size:clamp(1.75rem,3.5vw,2.35rem);">Your Wishlist ♥</h1>
+      <p style="margin:0 0 1.5rem;color:var(--ink-muted);">Pointless objects you liked during browsing.</p>
+
+      <div class="product-grid" id="wishlistGrid"></div>
+    </div>
+  </main>
+
+  <div id="appFooter"></div>
+  <div id="appBottomNav"></div>
+
+  <script src="js/cypher-api.js"></script>
+  <script>
+    (async () => {
+      const { renderShell, fetchProducts, getWishlistIds, toggleWishlist, renderProductCard, addToCart, openQuickView, formatINR, showToast } = window.CIPHER;
+      renderShell('wishlist');
+
+      const products = await fetchProducts();
+      const grid = document.getElementById('wishlistGrid');
+
+      function renderWish() {
+        const ids = getWishlistIds();
+        const saved = products.filter((p) => ids.includes(p.id));
+        if (!saved.length) {
+          grid.innerHTML = `
+            <div class="panel-card" style="grid-column:1/-1;text-align:center;padding:2.5rem;">
+              <h2 style="margin:0 0 0.5rem;">Your Wishlist is Empty</h2>
+              <p style="margin:0 0 1.25rem;color:var(--ink-muted);">Tap ♡ on any useless product to save it here.</p>
+              <a href="shop.html" class="btn btn-purple">Browse Shop →</a>
+            </div>`;
+          return;
+        }
+        grid.innerHTML = saved.map(renderProductCard).join('');
+      }
+
+      grid.addEventListener('click', async (e) => {
+        const qBtn = e.target.closest('[data-quick]');
+        if (qBtn) {
+          const p = products.find((x) => x.id === qBtn.dataset.quick);
+          if (p) openQuickView(p);
+          return;
+        }
+        const addBtn = e.target.closest('[data-add]');
+        if (addBtn) {
+          const p = products.find((x) => x.id === addBtn.dataset.add);
+          if (p) { addToCart(p, 1); showToast(`Moved ${p.name} (${formatINR(p.price)}) to Cart!`); }
+          return;
+        }
+        const likeBtn = e.target.closest('[data-like]');
+        if (likeBtn) {
+          await toggleWishlist(likeBtn.dataset.like);
+          renderWish();
+          showToast('Removed from Wishlist');
+        }
+      });
+
+      renderWish();
+    })();
+  </script>
+</body>
+</html>

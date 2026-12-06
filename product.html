@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Product Details — CIPHER</title>
+  <link rel="icon" type="image/jpeg" href="assets/brand-logo.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/cypher.css" />
+</head>
+<body>
+  <div id="appHeader"></div>
+
+  <main class="page-main">
+    <div class="container">
+      <a href="shop.html" class="btn btn-outline btn-sm" style="margin-bottom:1.25rem;">← Back to Shop</a>
+      <div id="productDetailWrap" class="panel-card"></div>
+
+      <section class="panel-card" style="margin-top:1.5rem;">
+        <h2 style="margin:0 0 1rem;font-size:1.35rem;">Customer Reviews &amp; Ratings</h2>
+        <div class="two-col">
+          <div id="reviewsList" style="display:flex;flex-direction:column;gap:0.75rem;"></div>
+
+          <form id="reviewForm" style="display:flex;flex-direction:column;gap:0.8rem;background:var(--surface);padding:1.15rem;border-radius:12px;border:1px solid var(--border);">
+            <h3 style="margin:0;font-size:1.05rem;">Write a Funny Review</h3>
+            <div class="form-field"><label for="revAuthor">Your Name</label><input type="text" id="revAuthor" placeholder="e.g., Priya (Mumbai)" required /></div>
+            <div class="form-field">
+              <label for="revRating">Rating</label>
+              <select id="revRating">
+                <option value="5">5 ★ — Completely Useless!</option>
+                <option value="4">4 ★ — Mildly Pointless</option>
+                <option value="3">3 ★ — Almost Useful (Disappointing)</option>
+              </select>
+            </div>
+            <div class="form-field"><label for="revComment">Review</label><textarea id="revComment" rows="3" placeholder="Tell us how nothing happened..." required></textarea></div>
+            <button type="submit" class="btn btn-purple">Submit Review</button>
+          </form>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="appFooter"></div>
+  <div id="appBottomNav"></div>
+
+  <script src="js/cypher-api.js"></script>
+  <script>
+    (async () => {
+      const { renderShell, fetchProducts, submitReview, renderProductVisual, addToCart, getWishlistIds, toggleWishlist, getUser, formatINR, showToast } = window.CIPHER;
+      renderShell('shop');
+
+      const products = await fetchProducts();
+      const params = new URLSearchParams(window.location.search);
+      const pid = params.get('id') || products[0].id;
+      let product = products.find((p) => p.id === pid) || products[0];
+      let qty = 1;
+
+      const user = getUser();
+      if (user) document.getElementById('revAuthor').value = user.name;
+
+      function renderDetail() {
+        const liked = getWishlistIds().includes(product.id);
+        const mrp = product.mrp || product.price;
+        const pct = mrp > product.price ? Math.round(((mrp - product.price) / mrp) * 100) : 0;
+        document.title = `${product.name} — CIPHER`;
+
+        const fitClass = product.fit === 'contain' ? 'contain-fit' : '';
+        document.getElementById('productDetailWrap').innerHTML = `
+          <div class="two-col" style="grid-template-columns:0.9fr 1.1fr;">
+            <div class="product-media ${fitClass}" style="border-radius:14px;border:1px solid var(--border);">
+              ${renderProductVisual(product)}
+              <span class="funny-badge badge-useless">${product.funnyBadge || '100% Useless'}</span>
+            </div>
+            <div>
+              <span class="badge-purple">${product.category}</span>
+              <h1 style="margin:0.6rem 0 0.4rem;font-size:clamp(1.6rem,3vw,2.2rem);">${product.name}</h1>
+              <div class="rating-row">
+                <span class="star-badge">${Number(product.rating).toFixed(1)} ★</span>
+                <span style="color:var(--ink-muted);">${product.reviewsCount.toLocaleString('en-IN')} Reviews · ${product.availability || 'In Stock'}</span>
+              </div>
+              <div class="price-row" style="margin:0.9rem 0;">
+                <span class="price-now" style="font-size:1.85rem;">${formatINR(product.price)}</span>
+                <span class="price-mrp" style="font-size:1rem;">${formatINR(mrp)}</span>
+                ${pct > 0 ? `<span class="price-save">${pct}% OFF · BUY 1 GET 1 FREE</span>` : ''}
+              </div>
+              <p style="color:var(--ink-muted);margin:0 0 1.25rem;">${product.description || product.tagline}</p>
+
+              <div style="display:flex;align-items:center;gap:0.85rem;margin-bottom:1.25rem;">
+                <strong style="font-size:0.88rem;">Quantity:</strong>
+                <div style="display:inline-flex;align-items:center;gap:0.6rem;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:0.25rem 0.55rem;">
+                  <button type="button" id="qtyMinus" class="btn btn-outline btn-sm" style="padding:0.25rem 0.6rem;">−</button>
+                  <strong id="qtyVal">${qty}</strong>
+                  <button type="button" id="qtyPlus" class="btn btn-outline btn-sm" style="padding:0.25rem 0.6rem;">+</button>
+                </div>
+              </div>
+
+              <div style="display:flex;flex-wrap:wrap;gap:0.65rem;margin-bottom:1.5rem;">
+                <button type="button" id="addCartBtn" class="btn btn-purple btn-lg">🛒 Add to Cart</button>
+                <button type="button" id="buyNowBtn" class="btn btn-orange btn-lg">⚡ Buy Now</button>
+                <button type="button" id="likeDetailBtn" class="btn btn-outline btn-lg">${liked ? '♥ Liked' : '♡ Wishlist'}</button>
+              </div>
+
+              <table style="width:100%;border-collapse:collapse;border-top:1px solid var(--border);font-size:0.86rem;">
+                ${(product.specs || []).map(([k, v]) => `<tr style="border-bottom:1px solid var(--border);"><td style="padding:0.55rem 0;color:var(--ink-muted);">${k}</td><td style="padding:0.55rem 0;text-align:right;font-weight:700;">${v}</td></tr>`).join('')}
+              </table>
+            </div>
+          </div>`;
+
+        document.getElementById('qtyMinus').addEventListener('click', () => { if (qty > 1) { qty -= 1; document.getElementById('qtyVal').textContent = String(qty); } });
+        document.getElementById('qtyPlus').addEventListener('click', () => { qty += 1; document.getElementById('qtyVal').textContent = String(qty); });
+        document.getElementById('addCartBtn').addEventListener('click', () => { addToCart(product, qty); showToast(`Added ${qty}× ${product.name} to Cart!`); });
+        document.getElementById('buyNowBtn').addEventListener('click', () => { addToCart(product, qty); window.location.href = 'checkout.html'; });
+        document.getElementById('likeDetailBtn').addEventListener('click', async () => {
+          const nowLiked = await toggleWishlist(product.id);
+          document.getElementById('likeDetailBtn').textContent = nowLiked ? '♥ Liked' : '♡ Wishlist';
+          showToast(nowLiked ? 'Saved to Wishlist ♥' : 'Removed from Wishlist');
+        });
+      }
+
+      function renderReviews() {
+        const listEl = document.getElementById('reviewsList');
+        const revs = product.reviews || [];
+        listEl.innerHTML = revs.length
+          ? revs.map((r) => `
+              <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:0.9rem;">
+                <div style="display:flex;justify-content:space-between;margin-bottom:0.35rem;">
+                  <strong>${r.author}</strong><span class="star-badge">${r.rating} ★</span>
+                </div>
+                <p style="margin:0 0 0.3rem;font-size:0.88rem;color:var(--ink-muted);">${r.comment}</p>
+                <small style="color:var(--purple);font-size:0.74rem;">${r.date}</small>
+              </div>`).join('')
+          : `<p style="color:var(--ink-muted);">No reviews yet.</p>`;
+      }
+
+      document.getElementById('reviewForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        product = await submitReview(product.id, document.getElementById('revAuthor').value.trim(), Number(document.getElementById('revRating').value), document.getElementById('revComment').value.trim());
+        e.target.reset();
+        if (user) document.getElementById('revAuthor').value = user.name;
+        renderDetail();
+        renderReviews();
+        showToast('Review added!');
+      });
+
+      renderDetail();
+      renderReviews();
+    })();
+  </script>
+</body>
+</html>

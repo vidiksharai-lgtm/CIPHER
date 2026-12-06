@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CIPHER — The World's Most Useless Company</title>
+  <link rel="icon" type="image/jpeg" href="assets/brand-logo.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/cypher.css" />
+</head>
+<body class="splash-body">
+  <main class="splash-stage" aria-label="CIPHER Splash Screen">
+    <div class="splash-logo-wrap">
+      <img src="assets/brand-logo.jpg" alt="CIPHER Crowned Zero Logo" />
+    </div>
+    <h1 class="splash-wordmark">CIPHER</h1>
+    <p class="splash-tagline">Making Uselessness Useful.</p>
+    <div class="splash-bar" aria-hidden="true">
+      <div class="splash-bar-fill"></div>
+    </div>
+  </main>
+
+  <button type="button" class="splash-skip" id="skipBtn">Skip →</button>
+
+  <script>
+    const goWelcome = () => {
+      window.location.href = 'welcome.html';
+    };
+    const timer = setTimeout(goWelcome, 2300);
+    document.getElementById('skipBtn').addEventListener('click', () => {
+      clearTimeout(timer);
+      goWelcome();
+    });
+  </script>
+</body>
+</html>

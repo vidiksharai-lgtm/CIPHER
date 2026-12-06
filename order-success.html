@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Order Confirmed — CIPHER</title>
+  <link rel="icon" type="image/jpeg" href="assets/brand-logo.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/cypher.css" />
+</head>
+<body>
+  <div id="appHeader"></div>
+
+  <main class="page-main">
+    <div class="container">
+      <div class="panel-card" style="width:min(760px,100%);margin-inline:auto;text-align:center;border:2px solid var(--purple);">
+        <div style="width:4.8rem;height:4.8rem;border-radius:50%;background:linear-gradient(135deg,var(--purple),var(--orange));color:#fff;display:grid;place-items:center;font-size:2.2rem;font-weight:800;margin:0 auto 1rem;animation:fadeZoomIn 0.6s var(--ease) both;">✓</div>
+        <span class="badge-purple" id="osOrderId">ORDER #CIPHER-0000</span>
+        <h1 style="margin:0.75rem 0 0.45rem;font-size:clamp(1.75rem,3.5vw,2.45rem);">
+          YOUR USELESS ORDER IS ON ITS WAY!
+        </h1>
+        <p style="margin:0 0 1.5rem;color:var(--ink-muted);">
+          Congratulations! Your completely unnecessary package is officially confirmed.
+        </p>
+
+        <div id="certificateBox" style="text-align:left;background:var(--surface);border:1.5px dashed var(--purple);border-radius:14px;padding:1.4rem;margin-bottom:1.5rem;">
+          <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);padding-bottom:0.75rem;margin-bottom:0.9rem;">
+            <div>
+              <span style="font-family:var(--font-mono);font-size:0.7rem;color:var(--purple);">ORDER CONFIRMATION RECEIPT</span>
+              <h2 id="osName" style="margin:0.2rem 0 0;font-family:var(--font-serif);font-size:2rem;font-weight:400;">Customer</h2>
+            </div>
+            <img src="assets/brand-logo.jpg" alt="CIPHER" style="width:3.6rem;height:2.6rem;object-fit:contain;background:#000;border-radius:8px;padding:3px;" />
+          </div>
+
+          <ul id="osItems" style="list-style:none;padding:0;margin:0 0 1rem;font-size:0.88rem;"></ul>
+
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:0.75rem;border-top:1px solid var(--border);padding-top:0.85rem;font-size:0.82rem;">
+            <div><span id="osAddrLabel" style="display:block;color:var(--ink-muted);font-size:0.7rem;">DELIVERING TO</span><strong id="osAddr">—</strong></div>
+            <div><span style="display:block;color:var(--ink-muted);font-size:0.7rem;">PAYMENT METHOD</span><strong id="osPay">—</strong></div>
+            <div><span style="display:block;color:var(--ink-muted);font-size:0.7rem;">STATUS</span><strong style="color:var(--green);">Ordered ✓</strong></div>
+            <div><span style="display:block;color:var(--ink-muted);font-size:0.7rem;">TOTAL AMOUNT</span><strong id="osTotal" style="color:var(--purple);font-size:1rem;">₹0</strong></div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:0.75rem;">
+          <a href="shop.html" class="btn btn-orange btn-lg">Continue Shopping →</a>
+          <a id="trackOrderLink" href="tracking.html" class="btn btn-purple btn-lg">Track Order</a>
+          <button type="button" id="printBtn" class="btn btn-outline">Print Receipt</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="appFooter"></div>
+  <div id="appBottomNav"></div>
+
+  <script src="js/cypher-api.js"></script>
+  <script>
+    (() => {
+      const { renderShell, getLastOrder, formatINR } = window.CIPHER;
+      renderShell('account');
+
+      const order = getLastOrder();
+      if (!order) {
+        window.location.href = 'account.html';
+        return;
+      }
+
+      document.getElementById('osOrderId').textContent = `ORDER #${order.orderId}`;
+      document.getElementById('osName').textContent = order.customerName;
+      if (order.deliveryMode === 'Store Pickup') {
+        document.getElementById('osAddrLabel').textContent = 'PICKUP LOCATION';
+      }
+      document.getElementById('osAddr').textContent = order.address;
+      document.getElementById('osPay').textContent = order.paymentMethod;
+      document.getElementById('osTotal').textContent = formatINR(order.total);
+      document.getElementById('trackOrderLink').href = `tracking.html?id=${encodeURIComponent(order.orderId)}`;
+      document.getElementById('osItems').innerHTML = (order.items || [])
+        .map((i) => `<li style="margin-bottom:0.35rem;">◆ ${i.qty}× <strong>${i.name}</strong> — ${formatINR(i.price * i.qty)}</li>`)
+        .join('');
+
+      document.getElementById('printBtn').addEventListener('click', () => window.print());
+    })();
+  </script>
+</body>
+</html>

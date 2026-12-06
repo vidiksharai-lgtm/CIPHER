@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shop All Useless Products — CIPHER</title>
+  <link rel="icon" type="image/jpeg" href="assets/brand-logo.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/cypher.css" />
+</head>
+<body>
+  <div id="appHeader"></div>
+
+  <main class="page-main">
+    <div class="container">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:1rem;">
+        <div>
+          <span class="badge-offer">🔥 MEGA SALE · 50% OFF + BUY 1 GET 1</span>
+          <h1 style="margin:0.45rem 0 0.25rem;font-size:clamp(1.75rem,3.5vw,2.45rem);">Shop Useless Inventions</h1>
+          <p id="shopSummary" style="margin:0;color:var(--ink-muted);font-size:0.9rem;">Loading 16 ridiculous inventions...</p>
+        </div>
+      </div>
+
+      <div class="search-toolbar">
+        <div class="search-input-wrap" role="search">
+          <span aria-hidden="true">🔍</span>
+          <label for="shopSearch" class="sr-only">Search products</label>
+          <input type="search" id="shopSearch" placeholder="Search 'Invisible Umbrella', 'Silent Alarm', 'Banana', 'Sponge'..." />
+        </div>
+        <select id="shopPriceFilter" class="filter-select" aria-label="Filter by price">
+          <option value="all">All Prices (₹249 – ₹999)</option>
+          <option value="under500">Under ₹500</option>
+          <option value="500plus">₹500 – ₹999</option>
+        </select>
+        <select id="shopSort" class="filter-select" aria-label="Sort products">
+          <option value="featured">Sort: Featured</option>
+          <option value="price-asc">Price: Low to High (₹)</option>
+          <option value="price-desc">Price: High to Low (₹)</option>
+          <option value="rating">Top Rated</option>
+        </select>
+      </div>
+
+      <div class="category-chips" id="shopCatChips"></div>
+
+      <div class="product-grid" id="shopGrid"></div>
+    </div>
+  </main>
+
+  <div id="appFooter"></div>
+  <div id="appBottomNav"></div>
+
+  <script src="js/cypher-api.js"></script>
+  <script>
+    (async () => {
+      const { CATEGORIES, renderShell, fetchProducts, renderProductCard, addToCart, toggleWishlist, openQuickView, formatINR, showToast } = window.CIPHER;
+      renderShell('shop');
+
+      const products = await fetchProducts();
+      const params = new URLSearchParams(window.location.search);
+      const searchEl = document.getElementById('shopSearch');
+      const priceEl = document.getElementById('shopPriceFilter');
+      const sortEl = document.getElementById('shopSort');
+      const chipsEl = document.getElementById('shopCatChips');
+      const gridEl = document.getElementById('shopGrid');
+      const summaryEl = document.getElementById('shopSummary');
+
+      let activeCat = params.get('cat') || 'All';
+      if (params.get('q')) searchEl.value = params.get('q');
+
+      function renderChips() {
+        chipsEl.innerHTML = ['All', ...CATEGORIES].map((cat) => {
+          const count = cat === 'All' ? products.length : products.filter((p) => p.category === cat).length;
+          return `<button type="button" class="chip-btn ${activeCat === cat ? 'active' : ''}" data-cat="${cat}">${cat} (${count})</button>`;
+        }).join('');
+      }
+
+      function renderGrid() {
+        const q = searchEl.value.trim().toLowerCase();
+        const pf = priceEl.value;
+        const sf = sortEl.value;
+
+        let list = products.filter((p) => {
+          if (activeCat !== 'All' && p.category !== activeCat) return false;
+          if (pf === 'under500' && p.price >= 500) return false;
+          if (pf === '500plus' && p.price < 500) return false;
+          if (q && !`${p.name} ${p.category} ${p.tagline}`.toLowerCase().includes(q)) return false;
+          return true;
+        });
+
+        if (sf === 'price-asc') list = [...list].sort((a, b) => a.price - b.price);
+        else if (sf === 'price-desc') list = [...list].sort((a, b) => b.price - a.price);
+        else if (sf === 'rating') list = [...list].sort((a, b) => b.rating - a.rating);
+
+        summaryEl.textContent = `Showing ${list.length} of ${products.length} completely useless inventions`;
+        gridEl.innerHTML = list.length
+          ? list.map(renderProductCard).join('')
+          : `<div class="panel-card" style="grid-column:1/-1;text-align:center;padding:2rem;">No useless items match that search.</div>`;
+      }
+
+      chipsEl.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-cat]');
+        if (!btn) return;
+        activeCat = btn.dataset.cat;
+        renderChips();
+        renderGrid();
+      });
+
+      searchEl.addEventListener('input', renderGrid);
+      priceEl.addEventListener('change', renderGrid);
+      sortEl.addEventListener('change', renderGrid);
+
+      gridEl.addEventListener('click', async (e) => {
+        const qBtn = e.target.closest('[data-quick]');
+        if (qBtn) {
+          const p = products.find((x) => x.id === qBtn.dataset.quick);
+          if (p) openQuickView(p);
+          return;
+        }
+        const addBtn = e.target.closest('[data-add]');
+        if (addBtn) {
+          const p = products.find((x) => x.id === addBtn.dataset.add);
+          if (p) { addToCart(p, 1); showToast(`Added ${p.name} (${formatINR(p.price)}) to Cart!`); }
+          return;
+        }
+        const likeBtn = e.target.closest('[data-like]');
+        if (likeBtn) {
+          const liked = await toggleWishlist(likeBtn.dataset.like);
+          likeBtn.classList.toggle('liked', liked);
+          likeBtn.textContent = liked ? '♥' : '♡';
+          showToast(liked ? 'Added to Wishlist ♥' : 'Removed from Wishlist');
+        }
+      });
+
+      renderChips();
+      renderGrid();
+    })();
+  </script>
+</body>
+</html>

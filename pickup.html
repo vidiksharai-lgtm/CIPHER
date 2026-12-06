@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nearby Pickup Locations — CIPHER | Making Uselessness Useful.</title>
+  <link rel="icon" type="image/jpeg" href="assets/brand-logo.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css" />
+  <link rel="stylesheet" href="css/cypher.css" />
+  <style>
+    .pickup-shell {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 1.35rem;
+      align-items: start;
+    }
+    .pickup-map-box {
+      width: 100%;
+      height: 540px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--purple);
+      box-shadow: var(--shadow-sm);
+      z-index: 1;
+      background: var(--lavender);
+    }
+    .hub-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      max-height: 540px;
+      overflow-y: auto;
+      padding-right: 0.25rem;
+    }
+    .hub-card {
+      background: var(--white);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.95rem 1rem;
+      cursor: pointer;
+      transition: all 0.2s var(--ease);
+    }
+    .hub-card:hover {
+      border-color: var(--purple);
+      transform: translateY(-2px);
+    }
+    .hub-card.selected {
+      background: var(--purple-light);
+      border-color: var(--purple);
+      box-shadow: 0 8px 22px rgba(124, 58, 237, 0.16);
+    }
+    .city-pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+    .selected-hub-banner {
+      margin-top: 1.25rem;
+      background: linear-gradient(120deg, #4c1d95, #7c3aed);
+      color: #ffffff;
+      border: 2px solid var(--yellow);
+      border-radius: var(--radius-md);
+      padding: 1.1rem 1.35rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    @media (max-width: 920px) {
+      .pickup-shell { grid-template-columns: 1fr; }
+      .pickup-map-box { height: 360px; order: -1; }
+      .hub-list { max-height: 360px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="appHeader"></div>
+
+  <main class="page-main">
+    <div class="container">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:1rem;margin-bottom:1.15rem;">
+        <div>
+          <span class="badge-purple">INTERACTIVE PICKUP MAP · ZERO SHIPPING WAIT</span>
+          <h1 style="margin:0.45rem 0 0.25rem;font-size:clamp(1.75rem,3.5vw,2.35rem);">Nearby CIPHER Pickup Hubs</h1>
+          <p style="margin:0;color:var(--ink-muted);">Pick up your completely unnecessary order in person at our official vaults across India.</p>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:0.6rem;">
+          <button type="button" id="geoLocateBtn" class="btn btn-purple">📍 Use My Location</button>
+          <button type="button" id="demoBlrGeoBtn" class="btn btn-outline">Simulate Indiranagar GPS</button>
+        </div>
+      </div>
+
+      <div class="search-toolbar" style="grid-template-columns:1fr auto;">
+        <div class="search-input-wrap" role="search">
+          <span aria-hidden="true">🔍</span>
+          <label for="pickupSearch" class="sr-only">Search pickup location</label>
+          <input type="search" id="pickupSearch" placeholder="Search city or landmark (e.g. Bengaluru, Bandra, MG Road)..." />
+        </div>
+        <span id="pickupStatusText" style="font-size:0.84rem;color:var(--ink-muted);font-weight:700;">7 pickup hubs active</span>
+      </div>
+
+      <div class="city-pill-row" id="cityPills">
+        <button type="button" class="chip-btn active" data-city="">All Cities</button>
+        <button type="button" class="chip-btn" data-city="Bengaluru">Bengaluru (4)</button>
+        <button type="button" class="chip-btn" data-city="Mumbai">Mumbai (1)</button>
+        <button type="button" class="chip-btn" data-city="Delhi">Delhi (1)</button>
+        <button type="button" class="chip-btn" data-city="Hyderabad">Hyderabad (1)</button>
+      </div>
+
+      <div class="pickup-shell">
+        <div class="hub-list" id="hubList"></div>
+        <div id="pickupMap" class="pickup-map-box" aria-label="Interactive map of CIPHER pickup locations"></div>
+      </div>
+
+      <div class="selected-hub-banner" id="selectedBanner">
+        <div>
+          <span class="badge-offer" style="margin-bottom:0.35rem;">SELECTED PICKUP POINT</span>
+          <h2 id="selHubTitle" style="margin:0.15rem 0;font-size:1.2rem;">None selected yet</h2>
+          <p id="selHubAddr" style="margin:0;color:#e9d5ff;font-size:0.88rem;">Click any marker on the map or choose a hub from the list.</p>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:0.65rem;">
+          <a href="checkout.html" class="btn btn-orange">Use at Checkout →</a>
+          <a href="shop.html" class="btn btn-outline">Shop Products</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="appFooter"></div>
+  <div id="appBottomNav"></div>
+
+  <script src="vendor/leaflet/leaflet.js"></script>
+  <script src="js/cypher-api.js"></script>
+  <script>
+    (async () => {
+      const {
+        renderShell,
+        fetchPickupLocations,
+        getSelectedPickup,
+        setSelectedPickup,
+        showToast
+      } = window.CIPHER;
+
+      renderShell('pickup');
+
+      const map = L.map('pickupMap').setView([12.9716, 77.6412], 12);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors',
+        maxZoom: 19
+      }).addTo(map);
+
+      let markerLayer = L.layerGroup().addTo(map);
+      let userLayer = L.layerGroup().addTo(map);
+      let currentCoords = null;
+      let activeCity = '';
+      let hubs = [];
+
+      const listEl = document.getElementById('hubList');
+      const searchEl = document.getElementById('pickupSearch');
+      const statusEl = document.getElementById('pickupStatusText');
+
+      function updateSelectedBanner() {
+        const sel = getSelectedPickup();
+        const titleEl = document.getElementById('selHubTitle');
+        const addrEl = document.getElementById('selHubAddr');
+        if (sel) {
+          titleEl.textContent = `${sel.name} (${sel.lockerCode || 'HUB'})`;
+          addrEl.textContent = `${sel.address} · Hours: ${sel.hours}`;
+        }
+      }
+
+      function selectHub(hub, fly = true) {
+        setSelectedPickup(hub);
+        updateSelectedBanner();
+        renderHubCards();
+        if (fly && hub) {
+          map.flyTo([hub.lat, hub.lng], 14, { duration: 0.6 });
+        }
+        showToast(`Selected pickup hub: ${hub.name}`);
+      }
+
+      function renderMarkers() {
+        markerLayer.clearLayers();
+        const selected = getSelectedPickup();
+        hubs.forEach((hub) => {
+          const isSel = selected && selected.id === hub.id;
+          const circle = L.circleMarker([hub.lat, hub.lng], {
+            radius: isSel ? 12 : 9,
+            color: isSel ? '#facc15' : '#5b21b6',
+            weight: 3,
+            fillColor: isSel ? '#7c3aed' : '#9333ea',
+            fillOpacity: 0.92
+          });
+          circle.bindPopup(`
+            <div style="min-width:210px;font-family:sans-serif;">
+              <strong style="color:#5b21b6;display:block;margin-bottom:4px;">${hub.name}</strong>
+              <div style="font-size:12px;color:#4b5563;margin-bottom:6px;">${hub.address}</div>
+              <div style="font-size:11px;font-weight:700;color:#854d0e;background:#fef9c3;padding:2px 6px;border-radius:4px;display:inline-block;margin-bottom:8px;">
+                Locker ${hub.lockerCode}${hub.distanceKm != null ? ` · ${hub.distanceKm} km away` : ''}
+              </div><br/>
+              <button type="button" onclick="window.__selectPickupFromMap('${hub.id}')" style="background:#7c3aed;color:#fff;border:0;border-radius:6px;padding:6px 10px;font-weight:700;cursor:pointer;width:100%;">
+                Select This Pickup Point
+              </button>
+            </div>
+          `);
+          circle.on('click', () => selectHub(hub, false));
+          circle.addTo(markerLayer);
+        });
+
+        if (hubs.length > 1 && !currentCoords) {
+          const bounds = L.latLngBounds(hubs.map((h) => [h.lat, h.lng]));
+          map.fitBounds(bounds, { padding: [36, 36], maxZoom: 13 });
+        } else if (hubs.length === 1) {
+          map.flyTo([hubs[0].lat, hubs[0].lng], 13);
+        }
+      }
+
+      window.__selectPickupFromMap = (id) => {
+        const found = hubs.find((h) => h.id === id);
+        if (found) selectHub(found, true);
+      };
+
+      function renderHubCards() {
+        const sel = getSelectedPickup();
+        if (!hubs.length) {
+          listEl.innerHTML = `<div class="panel-card" style="text-align:center;">No pickup hubs match your filter.</div>`;
+          return;
+        }
+        listEl.innerHTML = hubs.map((hub) => {
+          const isSel = sel && sel.id === hub.id;
+          return `
+            <article class="hub-card ${isSel ? 'selected' : ''}" data-hub="${hub.id}">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:0.5rem;">
+                <span class="badge-purple">${hub.city} · ${hub.lockerCode}</span>
+                ${hub.distanceKm != null ? `<span class="badge-offer">${hub.distanceKm} km away</span>` : ''}
+              </div>
+              <h3 style="margin:0.45rem 0 0.25rem;font-size:1rem;">${hub.name}</h3>
+              <p style="margin:0 0 0.35rem;font-size:0.83rem;color:var(--ink-muted);">${hub.address}</p>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;font-size:0.78rem;">
+                <span style="color:var(--green);font-weight:700;">✓ ${hub.hours}</span>
+                <span style="color:var(--purple);font-weight:800;">${isSel ? 'Selected ✓' : 'Select Hub →'}</span>
+              </div>
+            </article>`;
+        }).join('');
+      }
+
+      async function reloadHubs() {
+        const q = searchEl.value.trim() || activeCity;
+        const lat = currentCoords ? currentCoords.lat : null;
+        const lng = currentCoords ? currentCoords.lng : null;
+        hubs = await fetchPickupLocations(q, lat, lng);
+        statusEl.textContent = `${hubs.length} pickup hub${hubs.length === 1 ? '' : 's'} shown`;
+        renderHubCards();
+        renderMarkers();
+      }
+
+      function applyUserLocation(lat, lng, label) {
+        currentCoords = { lat, lng };
+        userLayer.clearLayers();
+        L.circleMarker([lat, lng], {
+          radius: 10,
+          color: '#111827',
+          weight: 3,
+          fillColor: '#facc15',
+          fillOpacity: 1
+        }).bindPopup(`<strong>${label}</strong>`).addTo(userLayer).openPopup();
+        map.flyTo([lat, lng], 12, { duration: 0.6 });
+        reloadHubs().then(() => {
+          if (hubs[0]) selectHub(hubs[0], false);
+        });
+      }
+
+      listEl.addEventListener('click', (e) => {
+        const card = e.target.closest('[data-hub]');
+        if (!card) return;
+        const hub = hubs.find((h) => h.id === card.dataset.hub);
+        if (hub) selectHub(hub, true);
+      });
+
+      document.getElementById('cityPills').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-city]');
+        if (!btn) return;
+        activeCity = btn.dataset.city;
+        searchEl.value = '';
+        document.querySelectorAll('#cityPills .chip-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        reloadHubs();
+      });
+
+      searchEl.addEventListener('input', () => {
+        activeCity = '';
+        document.querySelectorAll('#cityPills .chip-btn').forEach((b, idx) => b.classList.toggle('active', idx === 0));
+        reloadHubs();
+      });
+
+      document.getElementById('geoLocateBtn').addEventListener('click', () => {
+        if (!navigator.geolocation) {
+          showToast('Geolocation unsupported; showing Bengaluru GPS.');
+          applyUserLocation(12.9716, 77.6412, 'Your Location (Demo Bengaluru)');
+          return;
+        }
+        navigator.geolocation.getCurrentPosition(
+          (pos) => applyUserLocation(pos.coords.latitude, pos.coords.longitude, 'Your Live Location'),
+          () => {
+            showToast('Location permission declined — using Indiranagar GPS demo.');
+            applyUserLocation(12.9784, 77.6408, 'Your Location (Demo Indiranagar)');
+          },
+          { timeout: 5000 }
+        );
+      });
+
+      document.getElementById('demoBlrGeoBtn').addEventListener('click', () => {
+        applyUserLocation(12.9784, 77.6408, 'Simulated GPS: Indiranagar');
+      });
+
+      updateSelectedBanner();
+      await reloadHubs();
+      if (!getSelectedPickup() && hubs[0]) {
+        setSelectedPickup(hubs[0]);
+        updateSelectedBanner();
+        renderHubCards();
+        renderMarkers();
+      }
+    })();
+  </script>
+</body>
+</html>

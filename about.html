@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About Us &amp; Contact — CIPHER | THE WORLD'S MOST USELESS COMPANY</title>
+  <link rel="icon" type="image/jpeg" href="assets/brand-logo.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/cypher.css" />
+  <style>
+    .about-hero {
+      background: linear-gradient(135deg, var(--black) 0%, #1c1238 55%, #2b1307 100%);
+      color: var(--white);
+      border-radius: var(--radius-lg);
+      padding: clamp(2rem, 5vw, 3.75rem);
+      margin-bottom: 2rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .about-hero::after {
+      content: '0.00% UTILITY';
+      position: absolute;
+      right: 1.5rem;
+      bottom: 1.25rem;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      letter-spacing: 0.14em;
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      background: rgba(255, 107, 0, 0.2);
+      border: 1px solid rgba(255, 107, 0, 0.45);
+      color: #ffb074;
+    }
+    .story-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 2.25rem;
+    }
+    .story-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-sm);
+    }
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+    @media (max-width: 860px) {
+      .story-grid, .contact-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div id="appHeader"></div>
+
+  <main class="page-main">
+    <div class="container">
+      <section class="about-hero">
+        <span class="badge-purple" style="background:rgba(124,58,237,0.28);color:#e9d5ff;border-color:rgba(167,139,250,0.4);">ABOUT CIPHER</span>
+        <h1 style="margin:0.75rem 0 0.65rem;font-size:clamp(1.9rem,4.4vw,3.15rem);line-height:1.08;max-width:19ch;">
+          We Sell Nothing Important. And We Are Proud Of It!
+        </h1>
+        <p style="margin:0 0 1.5rem;color:rgba(255,255,255,0.82);max-width:60ch;font-size:1.03rem;">
+          CIPHER — THE WORLD'S MOST USELESS COMPANY was founded on one revolutionary realization: people already own too many practical products, yet nobody curates luxury craftsmanship dedicated to pure, unfiltered comedy.
+        </p>
+        <div style="display:flex;flex-wrap:wrap;gap:0.75rem;">
+          <a href="shop.html" class="btn btn-orange btn-lg">Explore Useless Catalog →</a>
+          <a href="#contact" class="btn btn-outline btn-lg" style="color:var(--white);border-color:rgba(255,255,255,0.35);">Contact Support</a>
+        </div>
+      </section>
+
+      <section class="story-grid">
+        <article class="story-card">
+          <span class="badge-purple">PILLAR 01</span>
+          <h2 style="margin:0.65rem 0 0.4rem;font-size:1.25rem;">Luxury Packaging, Zero Function</h2>
+          <p style="margin:0;color:var(--ink-muted);font-size:0.93rem;">
+            Inspired by Amazon speed, Meesho deals, and Parisian ateliers, every CIPHER item arrives in dramatic packaging engineered to raise expectations right before solving zero problems.
+          </p>
+        </article>
+        <article class="story-card">
+          <span class="badge-purple" style="background:var(--orange-light);color:var(--orange-dark);">PILLAR 02</span>
+          <h2 style="margin:0.65rem 0 0.4rem;font-size:1.25rem;">Transparently Pointless</h2>
+          <p style="margin:0;color:var(--ink-muted);font-size:0.93rem;">
+            Unlike regular companies that pretend gadgets will change your life, CIPHER puts a <strong>0.00% Utility Guarantee</strong> right on the label alongside our permanent 50% OFF Mega Sale.
+          </p>
+        </article>
+        <article class="story-card">
+          <span class="badge-purple">PILLAR 03</span>
+          <h2 style="margin:0.65rem 0 0.4rem;font-size:1.25rem;">Making Uselessness Useful.</h2>
+          <p style="margin:0;color:var(--ink-muted);font-size:0.93rem;">
+            Whether gifted to an overthinking friend, placed on a desk to spark conversation, or unboxed on camera, our useless inventions reliably deliver maximum laughs per rupee.
+          </p>
+        </article>
+      </section>
+
+      <!-- Contact Section -->
+      <section id="contact" class="contact-grid">
+        <div class="panel-card" style="background:var(--black);color:var(--white);border-color:var(--black-soft);">
+          <span class="badge-purple" style="background:rgba(255,107,0,0.2);color:#ffb074;">CONTACT HQ</span>
+          <h2 style="margin:0.65rem 0 0.5rem;font-size:1.6rem;">Talk to Our Unhelpful Desk</h2>
+          <p style="margin:0 0 1.3rem;color:rgba(255,255,255,0.75);font-size:0.92rem;">
+            Have feedback, a ridiculous product idea, or a complaint that your Invisible Umbrella failed during monsoon? Drop us a note below.
+          </p>
+          <div style="display:grid;gap:0.85rem;font-size:0.9rem;">
+            <div style="padding:0.85rem;border-radius:var(--radius-sm);background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);">
+              <strong style="display:block;color:#c4b5fd;">CIPHER Zero-Utility Lab</strong>
+              <span style="color:rgba(255,255,255,0.75);">Floor 0, Nowhere Tower, Indiranagar, Bengaluru 560038</span>
+            </div>
+            <div style="padding:0.85rem;border-radius:var(--radius-sm);background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);">
+              <strong style="display:block;color:#ffb074;">Email &amp; Hotline</strong>
+              <span style="color:rgba(255,255,255,0.75);">support@cipheruseless.in · Mon–Sat (Only when awake)</span>
+            </div>
+            <div style="padding:0.85rem;border-radius:var(--radius-sm);background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);">
+              <strong style="display:block;color:#86efac;">Response SLA</strong>
+              <span style="color:rgba(255,255,255,0.75);">Instant automated sympathy; zero practical fixes.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <h2 style="margin:0 0 0.35rem;font-size:1.45rem;">Send a Message</h2>
+          <p style="margin:0 0 1.15rem;color:var(--ink-muted);font-size:0.88rem;">Guaranteed read by nobody important within 3–5 business decades.</p>
+          <form id="contactForm" style="display:grid;gap:0.9rem;">
+            <div class="form-row-2">
+              <div class="form-field">
+                <label for="cName">Your Name</label>
+                <input type="text" id="cName" placeholder="e.g. Rohan Sharma" required />
+              </div>
+              <div class="form-field">
+                <label for="cEmail">Email Address</label>
+                <input type="email" id="cEmail" placeholder="you@example.com" required />
+              </div>
+            </div>
+            <div class="form-field">
+              <label for="cTopic">Topic</label>
+              <select id="cTopic">
+                <option>Pitch a Ridiculous Product</option>
+                <option>My Invisible Umbrella Got Wet</option>
+                <option>Bottled Silence Made a Sound</option>
+                <option>Praise the Mega Sale</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="cMessage">Message</label>
+              <textarea id="cMessage" rows="4" placeholder="Tell us everything you don't need..." required></textarea>
+            </div>
+            <button type="submit" class="btn btn-purple btn-lg">Send Useless Inquiry</button>
+          </form>
+          <div id="contactSuccess" style="display:none;margin-top:1rem;padding:0.95rem;border-radius:var(--radius-sm);background:var(--green-light);color:#14532d;font-weight:700;font-size:0.9rem;"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="appFooter"></div>
+  <div id="appBottomNav"></div>
+
+  <script src="js/cypher-api.js"></script>
+  <script>
+    (() => {
+      const { renderShell, showToast } = window.CIPHER;
+      renderShell(window.location.hash === '#contact' ? 'contact' : 'about');
+
+      document.getElementById('contactForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const ticket = 'CIPH-' + Math.floor(10000 + Math.random() * 89999);
+        const name = document.getElementById('cName').value.trim();
+        const box = document.getElementById('contactSuccess');
+        box.style.display = 'block';
+        box.textContent = `Thanks, ${name}! Ticket ${ticket} has been solemnly filed in our Zero-Action Archive.`;
+        e.target.reset();
+        showToast(`Message received (${ticket})!`);
+      });
+    })();
+  </script>
+</body>
+</html>

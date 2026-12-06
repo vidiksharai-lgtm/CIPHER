@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Account — CIPHER | Making Uselessness Useful.</title>
+  <link rel="icon" type="image/jpeg" href="assets/brand-logo.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/cypher.css" />
+  <style>
+    .account-layout {
+      display: grid;
+      grid-template-columns: 270px 1fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+    .account-sidebar {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+      box-shadow: var(--shadow-sm);
+      position: sticky;
+      top: 5.5rem;
+    }
+    .account-user-head {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      padding-bottom: 1rem;
+      margin-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .account-avatar {
+      width: 3.25rem;
+      height: 3.25rem;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--purple), var(--orange));
+      color: var(--white);
+      display: grid;
+      place-items: center;
+      font-size: 1.35rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .account-tabs {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+    .account-tab-btn {
+      width: 100%;
+      text-align: left;
+      padding: 0.72rem 0.9rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.2s var(--ease);
+    }
+    .account-tab-btn:hover {
+      background: var(--surface);
+      color: var(--purple);
+    }
+    .account-tab-btn.active {
+      background: var(--purple-light);
+      color: var(--purple-dark);
+      border-color: rgba(124, 58, 237, 0.28);
+    }
+    .account-count-pill {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      padding: 0.12rem 0.48rem;
+      border-radius: 999px;
+      background: var(--white);
+      border: 1px solid var(--border);
+      color: var(--ink-muted);
+    }
+    .account-panel { display: none; }
+    .account-panel.active { display: block; }
+    .stat-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.85rem;
+      margin-bottom: 1.4rem;
+    }
+    .stat-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.9rem;
+      text-align: center;
+    }
+    .stat-box strong {
+      display: block;
+      font-size: 1.25rem;
+      color: var(--purple);
+      font-family: var(--font-mono);
+    }
+    .stat-box span {
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+    .order-item-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 1rem 1.15rem;
+      background: var(--surface);
+      margin-bottom: 0.9rem;
+    }
+    .address-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 1rem;
+      background: var(--white);
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      align-items: flex-start;
+      margin-bottom: 0.85rem;
+    }
+    @media (max-width: 860px) {
+      .account-layout { grid-template-columns: 1fr; }
+      .account-sidebar { position: static; }
+      .account-tabs { flex-direction: row; flex-wrap: wrap; }
+      .account-tab-btn { width: auto; flex: 1 1 140px; }
+      .stat-strip { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div id="appHeader"></div>
+
+  <main class="page-main">
+    <div class="container">
+      <div style="margin-bottom:1.35rem;">
+        <span class="badge-purple">CIPHER MEMBER HUB</span>
+        <h1 style="margin:0.45rem 0 0.25rem;font-size:clamp(1.75rem,3.4vw,2.35rem);">My Account</h1>
+        <p style="margin:0;color:var(--ink-muted);">Manage your useless profile, order history, saved addresses, and wishlist.</p>
+      </div>
+
+      <div class="account-layout">
+        <!-- Sidebar -->
+        <aside class="account-sidebar">
+          <div class="account-user-head" id="sidebarUserHead"></div>
+
+          <div class="account-tabs" role="tablist">
+            <button type="button" class="account-tab-btn active" data-tab="profile">
+              <span>👤 Profile</span>
+            </button>
+            <button type="button" class="account-tab-btn" data-tab="orders">
+              <span>📦 My Orders</span>
+              <span class="account-count-pill" id="tabOrdersCount">0</span>
+            </button>
+            <button type="button" class="account-tab-btn" data-tab="addresses">
+              <span>📍 Saved Addresses</span>
+              <span class="account-count-pill" id="tabAddrCount">0</span>
+            </button>
+            <button type="button" class="account-tab-btn" data-tab="wishlist">
+              <span>♥ Wishlist</span>
+              <span class="account-count-pill" id="tabWishCount">0</span>
+            </button>
+          </div>
+
+          <div style="margin-top:1.15rem;padding-top:1rem;border-top:1px solid var(--border);display:grid;gap:0.55rem;" id="sidebarActions"></div>
+        </aside>
+
+        <!-- Main Panels -->
+        <div>
+          <!-- Profile Tab -->
+          <section class="panel-card account-panel active" id="panel-profile">
+            <div id="profilePanelBody"></div>
+          </section>
+
+          <!-- Orders Tab -->
+          <section class="panel-card account-panel" id="panel-orders">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.75rem;margin-bottom:1rem;">
+              <div>
+                <h2 style="margin:0;font-size:1.35rem;">My Orders &amp; Order History</h2>
+                <p style="margin:0.2rem 0 0;font-size:0.86rem;color:var(--ink-muted);">Track your nonexistent parcels with live progress updates.</p>
+              </div>
+              <a href="shop.html" class="btn btn-orange btn-sm">Order More Nonsense →</a>
+            </div>
+            <div id="ordersListBody"></div>
+          </section>
+
+          <!-- Addresses Tab -->
+          <section class="panel-card account-panel" id="panel-addresses">
+            <h2 style="margin:0 0 0.25rem;font-size:1.35rem;">Saved Delivery Addresses</h2>
+            <p style="margin:0 0 1.25rem;font-size:0.86rem;color:var(--ink-muted);">Used to ship lightweight disappointment straight to your doorstep.</p>
+            <div id="addressesListBody"></div>
+
+            <form id="addAddressForm" style="margin-top:1.25rem;padding-top:1.25rem;border-top:1px solid var(--border);display:grid;gap:0.85rem;">
+              <h3 style="margin:0;font-size:1rem;">+ Add New Address</h3>
+              <div class="form-row-2">
+                <div class="form-field">
+                  <label for="addrLabel">Label (Home / Office / Fortress)</label>
+                  <input type="text" id="addrLabel" placeholder="Home" required />
+                </div>
+                <div class="form-field">
+                  <label for="addrName">Recipient Name</label>
+                  <input type="text" id="addrName" placeholder="Full Name" required />
+                </div>
+              </div>
+              <div class="form-row-2">
+                <div class="form-field">
+                  <label for="addrMobile">Mobile Number</label>
+                  <input type="tel" id="addrMobile" placeholder="+91 98765 43210" required />
+                </div>
+                <div class="form-field">
+                  <label for="addrPin">PIN Code</label>
+                  <input type="text" id="addrPin" placeholder="560038" maxlength="10" required />
+                </div>
+              </div>
+              <div class="form-field">
+                <label for="addrLine">Street Address &amp; Landmark</label>
+                <input type="text" id="addrLine" placeholder="Flat 404, 12th Main, Indiranagar" required />
+              </div>
+              <div class="form-row-2">
+                <div class="form-field">
+                  <label for="addrCity">City</label>
+                  <input type="text" id="addrCity" placeholder="Bengaluru" required />
+                </div>
+                <div class="form-field">
+                  <label for="addrState">State</label>
+                  <input type="text" id="addrState" placeholder="Karnataka" required />
+                </div>
+              </div>
+              <button type="submit" class="btn btn-purple" style="justify-self:start;">Save Address</button>
+            </form>
+          </section>
+
+          <!-- Wishlist Tab -->
+          <section class="panel-card account-panel" id="panel-wishlist">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.75rem;margin-bottom:1.15rem;">
+              <div>
+                <h2 style="margin:0;font-size:1.35rem;">Saved Wishlist ♥</h2>
+                <p style="margin:0.2rem 0 0;font-size:0.86rem;color:var(--ink-muted);">Click Add to Cart whenever weakness strikes.</p>
+              </div>
+              <a href="wishlist.html" class="btn btn-outline btn-sm">Open Full Wishlist Page →</a>
+            </div>
+            <div class="product-grid" id="accountWishlistGrid"></div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="appFooter"></div>
+  <div id="appBottomNav"></div>
+
+  <script src="js/cypher-api.js"></script>
+  <script>
+    (async () => {
+      const {
+        renderShell,
+        getUser,
+        setUser,
+        logoutUser,
+        apiRequest,
+        fetchProducts,
+        fetchOrders,
+        getWishlistIds,
+        toggleWishlist,
+        getSavedAddresses,
+        saveAddresses,
+        renderProductCard,
+        openQuickView,
+        addToCart,
+        formatINR,
+        showToast
+      } = window.CIPHER;
+
+      renderShell('account');
+
+      let products = [];
+      let orders = [];
+      try { products = await fetchProducts(); } catch {}
+      try { orders = await fetchOrders(); } catch {}
+
+      function activateTab(tabName) {
+        document.querySelectorAll('.account-tab-btn').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.tab === tabName);
+        });
+        document.querySelectorAll('.account-panel').forEach((panel) => {
+          panel.classList.toggle('active', panel.id === `panel-${tabName}`);
+        });
+      }
+
+      document.querySelectorAll('.account-tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => activateTab(btn.dataset.tab));
+      });
+
+      const hashTab = window.location.hash.replace('#', '');
+      if (['profile', 'orders', 'addresses', 'wishlist'].includes(hashTab)) {
+        activateTab(hashTab);
+      }
+
+      function renderSidebarAndProfile() {
+        const user = getUser();
+        const sidebarHead = document.getElementById('sidebarUserHead');
+        const sidebarActions = document.getElementById('sidebarActions');
+        const profileBody = document.getElementById('profilePanelBody');
+
+        document.getElementById('tabOrdersCount').textContent = orders.length;
+        document.getElementById('tabAddrCount').textContent = getSavedAddresses().length;
+        document.getElementById('tabWishCount').textContent = getWishlistIds().length;
+
+        if (!user) {
+          sidebarHead.innerHTML = `
+            <div class="account-avatar">?</div>
+            <div>
+              <strong style="display:block;font-size:1rem;">Guest Collector</strong>
+              <span style="font-size:0.8rem;color:var(--ink-muted);">Not signed in</span>
+            </div>`;
+          sidebarActions.innerHTML = `
+            <a href="auth.html" class="btn btn-purple btn-sm" style="width:100%;">Login / Sign Up</a>
+            <button type="button" id="quickDemoBtn" class="btn btn-orange btn-sm" style="width:100%;">1-Click Demo Login</button>`;
+          profileBody.innerHTML = `
+            <div style="text-align:center;padding:1.75rem 0.5rem;">
+              <span class="badge-purple">GUEST MODE</span>
+              <h2 style="margin:0.75rem 0 0.45rem;">Sign In to Your CIPHER Account</h2>
+              <p style="margin:0 0 1.4rem;color:var(--ink-muted);max-width:48ch;margin-inline:auto;">Create an account or log in to edit your profile, sync wishlist items, and inspect your useless order history.</p>
+              <div style="display:flex;flex-wrap:wrap;gap:0.75rem;justify-content:center;">
+                <a href="auth.html" class="btn btn-purple btn-lg">Go to Login / Sign Up →</a>
+                <button type="button" id="quickDemoMainBtn" class="btn btn-outline btn-lg">Try Demo Account</button>
+              </div>
+            </div>`;
+
+          const doDemo = async () => {
+            try {
+              const res = await apiRequest('/api/auth/login', {
+                method: 'POST',
+                body: JSON.stringify({ identifier: 'vidiksha', password: 'cipher123' })
+              });
+              setUser(res.user, res.token);
+              orders = await fetchOrders();
+              showToast(`Welcome back, ${res.user.name}!`);
+              renderAll();
+            } catch (err) {
+              showToast(err.message || 'Demo login failed.');
+            }
+          };
+          document.getElementById('quickDemoBtn')?.addEventListener('click', doDemo);
+          document.getElementById('quickDemoMainBtn')?.addEventListener('click', doDemo);
+          return;
+        }
+
+        const initial = (user.name || user.username || 'C').trim().charAt(0).toUpperCase();
+        sidebarHead.innerHTML = `
+          <div class="account-avatar">${initial}</div>
+          <div style="min-width:0;">
+            <strong style="display:block;font-size:1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${user.name}</strong>
+            <span style="font-size:0.8rem;color:var(--ink-muted);">@${user.username || 'member'}</span>
+          </div>`;
+
+        sidebarActions.innerHTML = `
+          <a href="tracking.html" class="btn btn-outline btn-sm" style="width:100%;">🚚 Track Latest Order</a>
+          <button type="button" id="logoutAccountBtn" class="btn btn-sm" style="width:100%;background:#fee2e2;color:#b91c1c;border:1px solid #fecaca;">Logout</button>`;
+
+        document.getElementById('logoutAccountBtn').addEventListener('click', async () => {
+          await logoutUser();
+          showToast('Logged out securely.');
+          renderAll();
+        });
+
+        profileBody.innerHTML = `
+          <div class="stat-strip">
+            <div class="stat-box"><strong>${orders.length}</strong><span>Total Orders</span></div>
+            <div class="stat-box"><strong>${getWishlistIds().length}</strong><span>Wishlist Items</span></div>
+            <div class="stat-box"><strong style="color:var(--green);">0.00%</strong><span>Product Utility</span></div>
+          </div>
+
+          <h2 style="margin:0 0 1rem;font-size:1.35rem;">Profile Information</h2>
+          <form id="accountProfileForm" style="display:grid;gap:0.95rem;">
+            <div class="form-row-2">
+              <div class="form-field">
+                <label for="accName">Full Name</label>
+                <input type="text" id="accName" value="${user.name || ''}" required />
+              </div>
+              <div class="form-field">
+                <label for="accEmail">Email Address</label>
+                <input type="email" id="accEmail" value="${user.email || ''}" required />
+              </div>
+            </div>
+            <div class="form-row-2">
+              <div class="form-field">
+                <label for="accPhone">Mobile Number</label>
+                <input type="tel" id="accPhone" value="${user.phone || ''}" placeholder="+91 98765 43210" />
+              </div>
+              <div class="form-field">
+                <label for="accUsername">Username</label>
+                <input type="text" id="accUsername" value="${user.username || ''}" readonly style="background:var(--surface);opacity:0.7;" />
+              </div>
+            </div>
+            <div class="form-field">
+              <label for="accAddress">Primary Address</label>
+              <input type="text" id="accAddress" value="${user.address || ''}" placeholder="House no, Street, City, PIN" />
+            </div>
+            <div class="form-field">
+              <label for="accBio">Buyer Motto</label>
+              <textarea id="accBio" rows="2">${user.bio || 'Making Uselessness Useful.'}</textarea>
+            </div>
+            <div style="display:flex;gap:0.75rem;align-items:center;">
+              <button type="submit" class="btn btn-purple">Save Profile Changes</button>
+              <span id="profileSaveMsg" style="font-size:0.85rem;color:var(--green);font-weight:700;"></span>
+            </div>
+          </form>`;
+
+        document.getElementById('accountProfileForm').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const payload = {
+            userId: user.id,
+            username: user.username,
+            name: document.getElementById('accName').value.trim(),
+            email: document.getElementById('accEmail').value.trim(),
+            phone: document.getElementById('accPhone').value.trim(),
+            address: document.getElementById('accAddress').value.trim(),
+            bio: document.getElementById('accBio').value.trim()
+          };
+          try {
+            const res = await apiRequest('/api/profile', {
+              method: 'PUT',
+              body: JSON.stringify(payload)
+            });
+            setUser(res.user);
+            document.getElementById('profileSaveMsg').textContent = 'Saved!';
+            showToast('Profile updated cleanly.');
+            renderSidebarAndProfile();
+          } catch (err) {
+            showToast(err.message || 'Could not update profile.');
+          }
+        });
+      }
+
+      function renderOrders() {
+        const container = document.getElementById('ordersListBody');
+        document.getElementById('tabOrdersCount').textContent = orders.length;
+        if (!orders.length) {
+          container.innerHTML = `
+            <div style="text-align:center;padding:2rem 1rem;background:var(--surface);border-radius:var(--radius-sm);border:1px dashed var(--border);">
+              <h3 style="margin:0 0 0.4rem;">No Orders Placed Yet</h3>
+              <p style="margin:0 0 1.1rem;color:var(--ink-muted);">Your order history is currently as empty as our products are useful.</p>
+              <a href="shop.html" class="btn btn-purple btn-sm">Start Shopping →</a>
+            </div>`;
+          return;
+        }
+        container.innerHTML = orders.map((ord) => {
+          const oid = ord.orderId || ord.id;
+          const itemsSummary = (ord.items || []).map((i) => `${i.qty}× ${i.name}`).join(', ');
+          return `
+            <article class="order-item-card">
+              <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:0.6rem;margin-bottom:0.55rem;">
+                <div>
+                  <span style="font-family:var(--font-mono);font-weight:700;color:var(--purple);">${oid}</span>
+                  <span style="font-size:0.82rem;color:var(--ink-muted);margin-left:0.5rem;">${ord.createdAt || 'Today'}</span>
+                </div>
+                <span class="badge-purple">${ord.status || 'Ordered'}</span>
+              </div>
+              <p style="margin:0 0 0.55rem;font-weight:700;font-size:0.95rem;">${itemsSummary || 'CIPHER Collector Package'}</p>
+              <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.75rem;font-size:0.85rem;color:var(--ink-muted);">
+                <span>Mode: <strong style="color:var(--ink);">${ord.deliveryMode || 'Home Delivery'}</strong> · Payment: <strong style="color:var(--ink);">${ord.paymentMethod || 'UPI / COD'}</strong> · Total: <strong style="color:var(--purple-dark);">${formatINR(ord.total || 0)}</strong></span>
+                <a href="tracking.html?id=${encodeURIComponent(oid)}" class="btn btn-outline btn-sm">Track Order →</a>
+              </div>
+            </article>`;
+        }).join('');
+      }
+
+      function renderAddresses() {
+        const list = getSavedAddresses();
+        document.getElementById('tabAddrCount').textContent = list.length;
+        const container = document.getElementById('addressesListBody');
+        if (!list.length) {
+          container.innerHTML = `<p style="color:var(--ink-muted);">No saved addresses yet. Add one below.</p>`;
+          return;
+        }
+        container.innerHTML = list.map((addr, idx) => `
+          <div class="address-card">
+            <div>
+              <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.3rem;">
+                <span class="badge-purple">${addr.label || 'Address'}</span>
+                <strong>${addr.name || ''}</strong>
+              </div>
+              <p style="margin:0 0 0.25rem;color:var(--ink-muted);font-size:0.9rem;">${addr.line}, ${addr.city}, ${addr.state} — ${addr.pin}</p>
+              <span style="font-size:0.82rem;font-family:var(--font-mono);color:var(--ink-muted);">📞 ${addr.mobile}</span>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" data-del-addr="${idx}">Remove</button>
+          </div>`).join('');
+      }
+
+      document.getElementById('addressesListBody').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-del-addr]');
+        if (!btn) return;
+        const list = getSavedAddresses();
+        list.splice(Number(btn.dataset.delAddr), 1);
+        saveAddresses(list);
+        renderAddresses();
+        showToast('Address removed.');
+      });
+
+      document.getElementById('addAddressForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const list = getSavedAddresses();
+        list.push({
+          label: document.getElementById('addrLabel').value.trim(),
+          name: document.getElementById('addrName').value.trim(),
+          mobile: document.getElementById('addrMobile').value.trim(),
+          pin: document.getElementById('addrPin').value.trim(),
+          line: document.getElementById('addrLine').value.trim(),
+          city: document.getElementById('addrCity').value.trim(),
+          state: document.getElementById('addrState').value.trim()
+        });
+        saveAddresses(list);
+        e.target.reset();
+        renderAddresses();
+        showToast('Delivery address saved!');
+      });
+
+      function renderWishlistTab() {
+        const ids = getWishlistIds();
+        document.getElementById('tabWishCount').textContent = ids.length;
+        const saved = products.filter((p) => ids.includes(p.id));
+        const grid = document.getElementById('accountWishlistGrid');
+        if (!saved.length) {
+          grid.innerHTML = `
+            <div style="grid-column:1/-1;text-align:center;padding:2rem;background:var(--surface);border-radius:var(--radius-sm);border:1px dashed var(--border);">
+              <p style="margin:0 0 1rem;color:var(--ink-muted);">No wishlisted items yet.</p>
+              <a href="shop.html" class="btn btn-purple btn-sm">Explore Products</a>
+            </div>`;
+          return;
+        }
+        grid.innerHTML = saved.map(renderProductCard).join('');
+      }
+
+      document.getElementById('accountWishlistGrid').addEventListener('click', async (e) => {
+        const qBtn = e.target.closest('[data-quick]');
+        if (qBtn) {
+          const p = products.find((x) => x.id === qBtn.dataset.quick);
+          if (p) openQuickView(p);
+          return;
+        }
+        const addBtn = e.target.closest('[data-add]');
+        if (addBtn) {
+          const p = products.find((x) => x.id === addBtn.dataset.add);
+          if (p) { addToCart(p, 1); showToast(`Added ${p.name} to Cart!`); }
+          return;
+        }
+        const likeBtn = e.target.closest('[data-like]');
+        if (likeBtn) {
+          await toggleWishlist(likeBtn.dataset.like);
+          renderWishlistTab();
+          showToast('Wishlist updated.');
+        }
+      });
+
+      function renderAll() {
+        renderSidebarAndProfile();
+        renderOrders();
+        renderAddresses();
+        renderWishlistTab();
+      }
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

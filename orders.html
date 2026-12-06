@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Orders — CIPHER</title>
+  <link rel="icon" type="image/jpeg" href="assets/brand-logo.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/cypher.css" />
+</head>
+<body>
+  <div id="appHeader"></div>
+
+  <main class="page-main">
+    <div class="container">
+      <span class="badge-purple">ORDER HISTORY · DATABASE SYNCED</span>
+      <h1 style="margin:0.55rem 0 0.4rem;font-size:clamp(1.75rem,3.5vw,2.35rem);">My Orders</h1>
+      <p style="margin:0 0 1.5rem;color:var(--text-muted);">Track your unnecessary deliveries or revisit past questionable decisions.</p>
+
+      <div id="ordersListWrap" style="display:flex;flex-direction:column;gap:1rem;"></div>
+    </div>
+  </main>
+
+  <div id="appFooter"></div>
+  <div id="appBottomNav"></div>
+
+  <script src="js/cypher-api.js"></script>
+  <script>
+    (async () => {
+      const { renderShell, fetchOrders, formatINR, showToast } = window.CIPHER;
+      renderShell('orders');
+
+      const wrap = document.getElementById('ordersListWrap');
+      let orders = [];
+      try {
+        orders = await fetchOrders();
+      } catch {
+        showToast('Unable to load orders from server.');
+      }
+
+      if (!orders.length) {
+        wrap.innerHTML = `
+          <div class="panel-card" style="text-align:center;padding:2.5rem;">
+            <h2 style="margin:0 0 0.5rem;">No Orders Yet</h2>
+            <p style="margin:0 0 1.25rem;color:var(--text-muted);">Order something completely pointless to see it tracked here!</p>
+            <a href="home.html" class="btn btn-purple">Start Shopping →</a>
+          </div>`;
+        return;
+      }
+
+      wrap.innerHTML = orders
+        .map(
+          (ord) => `
+          <article class="panel-card">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.75rem;border-bottom:1px solid var(--border);padding-bottom:0.85rem;margin-bottom:0.85rem;">
+              <div>
+                <span class="badge-purple">#${ord.orderId}</span>
+                <span style="margin-left:0.5rem;font-size:0.82rem;color:var(--text-muted);">${ord.createdAt}</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:0.65rem;">
+                <span class="badge-offer">${ord.status}</span>
+                <strong style="font-size:1.1rem;">${formatINR(ord.total)}</strong>
+              </div>
+            </div>
+
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem;">
+              <div style="font-size:0.88rem;color:var(--text-muted);">
+                ${(ord.items || []).map((i) => `${i.qty}× <strong style="color:var(--text);">${i.name}</strong>`).join(', ')}
+                <div style="margin-top:0.25rem;font-size:0.78rem;">Delivering to: ${ord.address}</div>
+              </div>
+              <a href="tracking.html?id=${encodeURIComponent(ord.orderId)}" class="btn btn-purple btn-sm">Track Order →</a>
+            </div>
+          </article>`
+        )
+        .join('');
+    })();
+  </script>
+</body>
+</html>

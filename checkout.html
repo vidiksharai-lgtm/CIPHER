@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Checkout &amp; Pickup — CIPHER</title>
+  <link rel="icon" type="image/jpeg" href="assets/brand-logo.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css" />
+  <link rel="stylesheet" href="css/cypher.css" />
+  <style>
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.6rem;
+      background: var(--surface);
+      padding: 0.4rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+    }
+    .mode-btn {
+      padding: 0.7rem 0.85rem;
+      border-radius: 8px;
+      border: 1.5px solid transparent;
+      background: transparent;
+      font-weight: 800;
+      font-size: 0.86rem;
+      cursor: pointer;
+      color: var(--ink-muted);
+      transition: all 0.2s var(--ease);
+    }
+    .mode-btn.active {
+      background: var(--white);
+      color: var(--purple-dark);
+      border-color: var(--purple);
+      box-shadow: var(--shadow-sm);
+    }
+    #checkoutPickupMap {
+      width: 100%;
+      height: 260px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--purple);
+      margin-bottom: 0.75rem;
+      z-index: 1;
+    }
+    .co-hub-list {
+      display: grid;
+      gap: 0.5rem;
+      max-height: 210px;
+      overflow-y: auto;
+    }
+    .co-hub-opt {
+      padding: 0.7rem 0.85rem;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.84rem;
+    }
+    .co-hub-opt.selected {
+      background: var(--purple-light);
+      border-color: var(--purple);
+    }
+  </style>
+</head>
+<body>
+  <div id="appHeader"></div>
+
+  <main class="page-main">
+    <div class="container">
+      <span class="badge-purple">STEP 2 OF 3 · CHECKOUT</span>
+      <h1 style="margin:0.55rem 0 1.25rem;font-size:clamp(1.75rem,3.5vw,2.35rem);">Delivery, Nearby Pickup &amp; Payment</h1>
+
+      <div class="two-col">
+        <form id="checkoutForm" class="panel-card" style="display:flex;flex-direction:column;gap:0.95rem;">
+          <h2 style="margin:0;font-size:1.2rem;">1. Delivery or Nearby Store Pickup</h2>
+
+          <div class="mode-switch" role="tablist" aria-label="Delivery method">
+            <button type="button" class="mode-btn active" id="modeHomeBtn">🚚 Home Delivery (FREE)</button>
+            <button type="button" class="mode-btn" id="modePickupBtn">📍 Nearby Pickup Hub</button>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-field"><label for="coName">Customer Name</label><input type="text" id="coName" placeholder="e.g., Vidiksha Rao" required /></div>
+            <div class="form-field"><label for="coPhone">Mobile Number</label><input type="tel" id="coPhone" placeholder="10-digit mobile number" pattern="[+0-9\s-]{10,15}" required /></div>
+          </div>
+
+          <!-- Home Delivery Fields -->
+          <div id="homeAddressFields" style="display:flex;flex-direction:column;gap:0.85rem;">
+            <div class="form-field"><label for="coAddress">Delivery Address</label><input type="text" id="coAddress" placeholder="House / Flat / Street / Landmark" required /></div>
+            <div class="form-row-2">
+              <div class="form-field"><label for="coCity">City</label><input type="text" id="coCity" placeholder="e.g., Bengaluru" required /></div>
+              <div class="form-field"><label for="coState">State</label><input type="text" id="coState" placeholder="e.g., Karnataka" required /></div>
+            </div>
+            <div class="form-field"><label for="coPin">PIN Code</label><input type="text" id="coPin" placeholder="6-digit PIN code (e.g., 560038)" pattern="[0-9]{6}" required /></div>
+          </div>
+
+          <!-- Interactive Pickup Map Selector -->
+          <div id="pickupMapSection" hidden>
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.6rem;">
+              <span style="font-size:0.85rem;font-weight:700;color:var(--purple-dark);">Select a CIPHER Pickup Point on Map:</span>
+              <button type="button" id="coFindNearestBtn" class="btn btn-outline btn-sm">📍 Find Nearest Hub</button>
+            </div>
+            <div id="checkoutPickupMap"></div>
+            <div class="co-hub-list" id="coHubList"></div>
+            <p id="coSelectedHubSummary" style="margin:0.65rem 0 0;font-size:0.83rem;font-weight:700;color:var(--green);"></p>
+          </div>
+
+          <h2 style="margin:0.5rem 0 0;font-size:1.2rem;">2. Payment Options (Demo Simulation)</h2>
+          <div id="paymentOptionsList" style="display:flex;flex-direction:column;gap:0.6rem;">
+            <label style="display:flex;align-items:center;gap:0.65rem;padding:0.85rem;border:1.5px solid var(--border);border-radius:10px;cursor:pointer;">
+              <input type="radio" name="payMethod" value="Cash on Delivery (COD)" checked style="accent-color:var(--purple);" />
+              <span>💵 <strong>Cash on Delivery (COD)</strong></span>
+            </label>
+            <label style="display:flex;align-items:center;gap:0.65rem;padding:0.85rem;border:1.5px solid var(--border);border-radius:10px;cursor:pointer;">
+              <input type="radio" name="payMethod" value="PhonePe" style="accent-color:var(--purple);" />
+              <span>🟣 <strong>PhonePe</strong> (Simulated UPI Wallet)</span>
+            </label>
+            <label style="display:flex;align-items:center;gap:0.65rem;padding:0.85rem;border:1.5px solid var(--border);border-radius:10px;cursor:pointer;">
+              <input type="radio" name="payMethod" value="Google Pay" style="accent-color:var(--purple);" />
+              <span>🔵 <strong>Google Pay</strong> (Simulated GPay)</span>
+            </label>
+            <label style="display:flex;align-items:center;gap:0.65rem;padding:0.85rem;border:1.5px solid var(--border);border-radius:10px;cursor:pointer;">
+              <input type="radio" name="payMethod" value="Paytm" style="accent-color:var(--purple);" />
+              <span>💠 <strong>Paytm</strong> (Simulated Wallet)</span>
+            </label>
+            <label style="display:flex;align-items:center;gap:0.65rem;padding:0.85rem;border:1.5px solid var(--border);border-radius:10px;cursor:pointer;">
+              <input type="radio" name="payMethod" value="UPI Payment" style="accent-color:var(--purple);" />
+              <span>📱 <strong>UPI Payment</strong> (Simulated Any UPI ID)</span>
+            </label>
+          </div>
+        </form>
+
+        <div class="panel-card" style="border:2px solid var(--purple);">
+          <span class="badge-offer" style="margin-bottom:0.65rem;">ORDER SUMMARY · BOGO APPLIED</span>
+          <h2 style="margin:0 0 1rem;font-size:1.25rem;">Order Summary</h2>
+          <div id="coItemsList" style="display:flex;flex-direction:column;gap:0.65rem;margin-bottom:1rem;padding-bottom:0.85rem;border-bottom:1px solid var(--border);"></div>
+
+          <div style="display:flex;justify-content:space-between;margin-bottom:0.45rem;font-size:0.9rem;">
+            <span>Subtotal</span><strong id="coSub">₹0</strong>
+          </div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:0.45rem;font-size:0.9rem;">
+            <span>Discount</span><strong id="coDisc" style="color:var(--green);">−₹0</strong>
+          </div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:0.45rem;font-size:0.9rem;">
+            <span>Fulfillment</span><strong id="coModePreview" style="color:var(--green);">Home Delivery (FREE)</strong>
+          </div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:0.85rem;font-size:0.9rem;">
+            <span>Payment Method</span><strong id="coPayPreview" style="color:var(--purple);">Cash on Delivery (COD)</strong>
+          </div>
+          <div style="display:flex;justify-content:space-between;border-top:1px solid var(--border);padding-top:0.85rem;font-size:1.25rem;font-weight:800;margin-bottom:1.15rem;">
+            <span>Total Price</span><span id="coTotal">₹0</span>
+          </div>
+
+          <button type="submit" form="checkoutForm" class="btn btn-orange btn-lg full-width" id="placeOrderBtn">
+            Place Order →
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div class="modal-backdrop" id="simPayBackdrop" hidden>
+    <div class="modal-card" style="width:min(440px,100%);text-align:center;" role="dialog" aria-modal="true">
+      <span class="badge-purple">COLLEGE DEMO · SIMULATED GATEWAY</span>
+      <h2 id="simPayTitle" style="margin:0.65rem 0 0.4rem;">Authorizing Payment...</h2>
+      <p id="simPayDesc" style="margin:0 0 1.25rem;color:var(--ink-muted);font-size:0.9rem;"></p>
+      <button type="button" id="simPayConfirmBtn" class="btn btn-purple btn-lg full-width">
+        Approve Simulated Payment ✓
+      </button>
+    </div>
+  </div>
+
+  <div id="appFooter"></div>
+  <div id="appBottomNav"></div>
+
+  <script src="vendor/leaflet/leaflet.js"></script>
+  <script src="js/cypher-api.js"></script>
+  <script>
+    (async () => {
+      const {
+        renderShell,
+        getCart,
+        getCoupon,
+        getUser,
+        getSelectedPickup,
+        setSelectedPickup,
+        fetchPickupLocations,
+        placeOrder,
+        formatINR,
+        showToast
+      } = window.CIPHER;
+
+      renderShell('shop');
+
+      const cart = getCart();
+      if (!cart.length) {
+        window.location.href = 'cart.html';
+        return;
+      }
+
+      const user = getUser();
+      if (user) {
+        document.getElementById('coName').value = user.name || '';
+        document.getElementById('coPhone').value = user.phone || '';
+        document.getElementById('coAddress').value = user.address || '';
+      }
+
+      const sub = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const coupon = getCoupon();
+      let discount = 0;
+      if (coupon === 'CIPHER10') discount = Math.round(sub * 0.1);
+      else if (coupon === 'ZERO50') discount = Math.min(50, sub);
+      const total = Math.max(0, sub - discount);
+
+      document.getElementById('coItemsList').innerHTML = cart.map((i) => `
+        <div style="display:flex;justify-content:space-between;font-size:0.88rem;gap:0.5rem;">
+          <div>
+            <strong style="display:block;">${i.name}</strong>
+            <span style="color:var(--ink-muted);font-size:0.78rem;">Qty: ${i.qty} (+${i.qty} Free BOGO)</span>
+          </div>
+          <strong>${formatINR(i.price * i.qty)}</strong>
+        </div>`).join('');
+      document.getElementById('coSub').textContent = formatINR(sub);
+      document.getElementById('coDisc').textContent = `−${formatINR(discount)}`;
+      document.getElementById('coTotal').textContent = formatINR(total);
+
+      const payPreview = document.getElementById('coPayPreview');
+      document.getElementById('paymentOptionsList').addEventListener('change', (e) => {
+        if (e.target.name === 'payMethod') payPreview.textContent = e.target.value;
+      });
+
+      // Delivery Mode + Interactive Leaflet Pickup Map
+      let deliveryMode = getSelectedPickup() ? 'Store Pickup' : 'Home Delivery';
+      let hubs = await fetchPickupLocations();
+      let activeHub = getSelectedPickup() || hubs[0];
+      let coMap = null;
+      let coLayer = null;
+
+      const homeFields = document.getElementById('homeAddressFields');
+      const pickupSection = document.getElementById('pickupMapSection');
+      const modeHomeBtn = document.getElementById('modeHomeBtn');
+      const modePickupBtn = document.getElementById('modePickupBtn');
+      const modePreview = document.getElementById('coModePreview');
+
+      function initCheckoutMap() {
+        if (coMap) {
+          setTimeout(() => coMap.invalidateSize(), 80);
+          return;
+        }
+        coMap = L.map('checkoutPickupMap').setView([activeHub.lat, activeHub.lng], 12);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          attribution: '&copy; OpenStreetMap',
+          maxZoom: 19
+        }).addTo(coMap);
+        coLayer = L.layerGroup().addTo(coMap);
+        renderCoHubs();
+      }
+
+      function renderCoHubs() {
+        const listEl = document.getElementById('coHubList');
+        const sumEl = document.getElementById('coSelectedHubSummary');
+        listEl.innerHTML = hubs.map((h) => {
+          const isSel = activeHub && activeHub.id === h.id;
+          return `
+            <div class="co-hub-opt ${isSel ? 'selected' : ''}" data-co-hub="${h.id}">
+              <div>
+                <strong style="display:block;">${h.name}</strong>
+                <span style="font-size:0.76rem;color:var(--ink-muted);">${h.address}</span>
+              </div>
+              <span class="badge-purple">${h.distanceKm != null ? `${h.distanceKm} km` : h.lockerCode}</span>
+            </div>`;
+        }).join('');
+
+        if (activeHub) {
+          sumEl.textContent = `✓ Pickup Ready at ${activeHub.name} (${activeHub.lockerCode})`;
+        }
+
+        if (coLayer) {
+          coLayer.clearLayers();
+          hubs.forEach((h) => {
+            const isSel = activeHub && activeHub.id === h.id;
+            const m = L.circleMarker([h.lat, h.lng], {
+              radius: isSel ? 11 : 8,
+              color: isSel ? '#facc15' : '#5b21b6',
+              weight: 3,
+              fillColor: '#7c3aed',
+              fillOpacity: 0.92
+            }).bindPopup(`<strong>${h.name}</strong><br/>${h.address}`);
+            m.on('click', () => {
+              activeHub = h;
+              setSelectedPickup(h);
+              renderCoHubs();
+              modePreview.textContent = `Store Pickup (${h.lockerCode})`;
+            });
+            m.addTo(coLayer);
+          });
+        }
+      }
+
+      document.getElementById('coHubList').addEventListener('click', (e) => {
+        const row = e.target.closest('[data-co-hub]');
+        if (!row) return;
+        const found = hubs.find((h) => h.id === row.dataset.coHub);
+        if (found) {
+          activeHub = found;
+          setSelectedPickup(found);
+          renderCoHubs();
+          modePreview.textContent = `Store Pickup (${found.lockerCode})`;
+          if (coMap) coMap.flyTo([found.lat, found.lng], 14, { duration: 0.5 });
+        }
+      });
+
+      document.getElementById('coFindNearestBtn').addEventListener('click', async () => {
+        const finishLoc = async (lat, lng) => {
+          hubs = await fetchPickupLocations('', lat, lng);
+          if (hubs[0]) {
+            activeHub = hubs[0];
+            setSelectedPickup(activeHub);
+          }
+          renderCoHubs();
+          if (coMap && activeHub) coMap.flyTo([activeHub.lat, activeHub.lng], 13);
+          showToast(`Nearest hub selected: ${activeHub.name}`);
+        };
+        if (navigator.geolocation) {
+          navigator.geolocation.getCurrentPosition(
+            (p) => finishLoc(p.coords.latitude, p.coords.longitude),
+            () => finishLoc(12.9784, 77.6408),
+            { timeout: 4500 }
+          );
+        } else {
+          finishLoc(12.9784, 77.6408);
+        }
+      });
+
+      function setDeliveryMode(mode) {
+        deliveryMode = mode;
+        const isPickup = mode === 'Store Pickup';
+        modeHomeBtn.classList.toggle('active', !isPickup);
+        modePickupBtn.classList.toggle('active', isPickup);
+        homeFields.hidden = isPickup;
+        homeFields.style.display = isPickup ? 'none' : 'flex';
+        pickupSection.hidden = !isPickup;
+        pickupSection.style.display = isPickup ? 'block' : 'none';
+        ['coAddress', 'coCity', 'coState', 'coPin'].forEach((id) => {
+          document.getElementById(id).required = !isPickup;
+        });
+        if (isPickup) {
+          if (activeHub) setSelectedPickup(activeHub);
+          modePreview.textContent = `Store Pickup (${activeHub ? activeHub.lockerCode : 'HUB'})`;
+          initCheckoutMap();
+          renderCoHubs();
+        } else {
+          modePreview.textContent = 'Home Delivery (FREE)';
+        }
+      }
+
+      modeHomeBtn.addEventListener('click', () => setDeliveryMode('Home Delivery'));
+      modePickupBtn.addEventListener('click', () => setDeliveryMode('Store Pickup'));
+      setDeliveryMode(deliveryMode);
+
+      const simBackdrop = document.getElementById('simPayBackdrop');
+      let pendingPayload = null;
+
+      async function finalizeOrder(payload) {
+        try {
+          await placeOrder(payload);
+          window.location.href = 'order-success.html';
+        } catch (err) {
+          showToast(err.message);
+        }
+      }
+
+      document.getElementById('checkoutForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const method = document.querySelector('input[name="payMethod"]:checked').value;
+        const isPickup = deliveryMode === 'Store Pickup';
+        const formattedAddr = isPickup && activeHub
+          ? `PICKUP [${activeHub.lockerCode}]: ${activeHub.name}, ${activeHub.address}`
+          : `${document.getElementById('coAddress').value.trim()}, ${document.getElementById('coCity').value.trim()}, ${document.getElementById('coState').value.trim()} - ${document.getElementById('coPin').value.trim()}`;
+
+        const payload = {
+          username: user ? user.username : 'guest',
+          customerName: document.getElementById('coName').value.trim(),
+          phone: document.getElementById('coPhone').value.trim(),
+          address: formattedAddr,
+          deliveryMode,
+          pickupLocation: isPickup && activeHub ? activeHub : null,
+          paymentMethod: method,
+          items: cart,
+          subtotal: sub,
+          discount,
+          total
+        };
+
+        if (method === 'Cash on Delivery (COD)') {
+          finalizeOrder(payload);
+        } else {
+          pendingPayload = payload;
+          document.getElementById('simPayTitle').textContent = `${method} Demo Checkout`;
+          document.getElementById('simPayDesc').textContent = `Simulated amount: ${formatINR(total)}. No real money will be charged for this demo.`;
+          simBackdrop.hidden = false;
+        }
+      });
+
+      document.getElementById('simPayConfirmBtn').addEventListener('click', () => {
+        simBackdrop.hidden = true;
+        if (pendingPayload) finalizeOrder(pendingPayload);
+      });
+    })();
+  </script>
+</body>
+</html>
