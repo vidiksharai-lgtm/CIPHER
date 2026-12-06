@@ -264,11 +264,13 @@ a {
   line-height: 1.05;
 }
 
-.brand-name strong {
-  font-size: 1.28rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  color: #ffffff;
+.brand-logo-box img {
+  display:block;
+  width:100%;
+height:100%;
+  object-fit:contain;
+   opacity:1;
+   visibility:visible;
 }
 
 .brand-name small {
